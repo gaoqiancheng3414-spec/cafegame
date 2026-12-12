@@ -187,7 +187,7 @@ const SK = {
   e_purge: { name: '정화', base: 4, coins: 2, bonus: 3, burn: 1 },
   e_lance: { name: '규율의 창', base: 6, coins: 1, bonus: 6 },
   e_bell1: { name: '종소리', base: 6, coins: 3, bonus: 3, vuln: true },
-  e_bell2: { name: '빛의 판결', base: 9, coins: 2, bonus: 6, burn: 2, cd: 2 },
+  e_bell2: { name: '빛의 판결', base: 8, coins: 2, bonus: 5, burn: 2, cd: 2 },
   e_bell3: { name: '불꺼짐', base: 5, coins: 4, bonus: 2 },
 };
 
@@ -204,8 +204,8 @@ const FOES = {
   collector: { name: '수금꾼', hp: 50, skills: ['e_debt', 'e_knuck'] },
   puppet:    { name: '실 인형', hp: 38, skills: ['e_thread', 'e_puppet'] },
   marion:    { name: '미소 짓는 마리온', hp: 175, skills: ['e_mar1', 'e_mar2', 'e_thread'], slots: 2, boss: true },
-  purger:    { name: '재단 정화반', hp: 50, skills: ['e_purge', 'e_lance'] },
-  aurel:     { name: '종지기 아우렐', hp: 240, skills: ['e_bell1', 'e_bell2', 'e_bell3'], slots: 2, boss: true },
+  purger:    { name: '재단 정화반', hp: 66, skills: ['e_purge', 'e_lance'] },
+  aurel:     { name: '종지기 아우렐', hp: 200, skills: ['e_bell1', 'e_bell2', 'e_bell3'], slots: 2, boss: true },
 };
 
 const BATTLES = {
@@ -214,7 +214,7 @@ const BATTLES = {
   b3: { title: '밤시장 골목', foes: ['collector', 'collector', 'collector'] },
   b4: { title: '지하 극장', foes: ['puppet', 'marion', 'puppet'] },
   b5: { title: '헬리오스 정비 통로', foes: ['purger', 'purger', 'purger'] },
-  b6: { title: '종탑', foes: ['purger', 'aurel', 'purger'] },
+  b6: { title: '종탑', foes: ['purger', 'aurel'] },
 };
 
 /* =========================================================
