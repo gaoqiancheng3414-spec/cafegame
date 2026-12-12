@@ -72,7 +72,9 @@
   .card.dead{opacity:.28;filter:grayscale(1)}
   @keyframes pulse{50%{box-shadow:0 0 14px -2px var(--red)}}
   .info{display:flex;gap:8px;align-items:flex-start}
-  .pt{flex:none;width:40px;height:40px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;
+  .pt svg,.bigpt svg{display:block}
+  .bigpt{overflow:hidden}
+  .pt{flex:none;width:44px;height:44px;overflow:hidden;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;
     background:linear-gradient(160deg,var(--c),#0b0a0d);border:1px solid rgba(255,255,255,.1)}
   .meta{flex:1;min-width:0}
   .meta .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -311,6 +313,163 @@ const STORY = [
 ];
 
 /* =========================================================
+   캐릭터 그림 (SVG) — viewBox 0 0 120 160, 얼굴 중심 (60,62)
+   ========================================================= */
+const ink = '#1a1014';
+const neck = (c = '#c99f84') => `<rect x="52" y="80" width="16" height="22" fill="${c}"/>`;
+const face = (c = '#e6c4a8', rx = 21, ry = 25, cy = 62) => `<ellipse cx="60" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+const torso = (c, w = 0) => `<path d="M${8 - w} 160 C${12 - w} 118 34 102 60 102 C86 102 ${108 + w} 118 ${112 + w} 160 Z" fill="${c}"/>`;
+const eyes = (c = ink, y = 64, r = 2.6) => `<ellipse cx="51" cy="${y}" rx="${r}" ry="${r + 0.4}" fill="${c}"/><ellipse cx="69" cy="${y}" rx="${r}" ry="${r + 0.4}" fill="${c}"/>`;
+const shine = (y = 63) => `<circle cx="52" cy="${y}" r=".9" fill="#fff"/><circle cx="70" cy="${y}" r=".9" fill="#fff"/>`;
+const brows = (y = 56, tilt = 0, w = 2) => `<path d="M45 ${y + tilt} L56 ${y}" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"/><path d="M64 ${y} L75 ${y + tilt}" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"/>`;
+const mouth = (d, c = '#7a3a3a', w = 1.8) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+
+const ART = {
+  rhea: `
+    <g transform="rotate(-22 92 100)"><rect x="89" y="50" width="6" height="46" fill="#4a3a34"/><rect x="81" y="94" width="22" height="5" rx="1" fill="#b8a070"/></g>
+    <path d="M37 60 C33 86 40 94 45 96 L75 96 C80 94 87 86 83 60 Z" fill="#2a1216"/>
+    ${torso('#2b2026')}
+    <path d="M60 104 L46 160 L38 160 L47 110 Z" fill="#1a1216"/><path d="M60 104 L74 160 L82 160 L73 110 Z" fill="#1a1216"/>
+    ${neck()}${face()}
+    ${eyes('#3a1a10')}${shine()}${brows(56, 2.5)}
+    ${mouth('M55 78 L65 78')}
+    <path d="M38 63 C35 38 50 33 60 33 C73 33 87 40 82 64 C80 52 74 46 66 45 C62 52 54 51 50 46 C44 50 41 56 38 63 Z" fill="#3a171c"/>
+    <path d="M43 96 C52 104 68 104 77 96 L81 108 C68 117 52 117 39 108 Z" fill="#c8323c"/>
+    <path d="M69 106 L78 142 L69 139 L63 110 Z" fill="#a8242e"/>`,
+
+  doyun: `
+    <path d="M2 114 L30 104 L34 160 L6 160 Z" fill="#55626e" stroke="#8a98a6" stroke-width="2"/>
+    ${torso('#3c4a58', 6)}
+    <ellipse cx="27" cy="117" rx="19" ry="9" fill="#4d5c6b"/><ellipse cx="93" cy="117" rx="19" ry="9" fill="#4d5c6b"/>
+    ${neck('#b98f76')}${face('#d9b096', 23, 26)}
+    <path d="M38 68 C40 89 52 91 60 91 C68 91 80 89 82 68 C77 81 70 85 60 85 C50 85 43 81 38 68 Z" fill="#3a3030" opacity=".35"/>
+    ${eyes(ink, 64, 2.2)}${brows(57, 0, 3)}
+    ${mouth('M54 79 Q60 77 66 79')}
+    <path d="M70 51 L74 66" stroke="#9a6a54" stroke-width="1.6"/>
+    <path d="M37 57 C37 36 50 34 60 34 C72 34 83 38 83 57 C78 46 70 42 60 42 C50 42 42 46 37 57 Z" fill="#6a6a6e"/>`,
+
+  serin: `
+    <defs><radialGradient id="g_serin"><stop offset="0" stop-color="#fff2b0"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".7" stop-color="#ff6a1a" stop-opacity=".6"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs>
+    <path d="M35 58 C28 100 31 128 27 152 L93 152 C89 128 92 100 85 58 Z" fill="#e6e0da"/>
+    ${torso('#3a3236')}
+    <path d="M34 106 C40 92 80 92 86 106 C76 100 44 100 34 106 Z" fill="#2c2629"/>
+    ${neck('#dcbfae')}${face('#f0d8c6', 19, 23, 64)}
+    <ellipse cx="52" cy="67" rx="3" ry="3.5" fill="#ff8a2a"/><ellipse cx="68" cy="67" rx="3" ry="3.5" fill="#ff8a2a"/>
+    <circle cx="53" cy="66" r="1" fill="#fff"/><circle cx="69" cy="66" r="1" fill="#fff"/>
+    ${brows(59, -1, 1.5)}
+    ${mouth('M57 80 Q60 81 63 80', '#9a5a50', 1.5)}
+    <path d="M40 67 C36 43 50 39 60 39 C72 39 84 45 80 67 C78 57 72 51 66 51 L62 59 L58 51 C50 51 44 57 40 67 Z" fill="#f4efe9"/>
+    <circle cx="40" cy="134" r="18" fill="url(#g_serin)"/>
+    <ellipse cx="40" cy="147" rx="10" ry="6" fill="#f0d8c6"/>`,
+
+  kito: `
+    ${torso('#dcd8cf')}
+    <path d="M50 104 L60 132 L70 104 Z" fill="#2a2a2e"/>
+    <path d="M58 106 L62 106 L63 128 L60 132 L57 128 Z" fill="#4f9f9a"/>
+    <path d="M46 102 L58 124 L50 128 L39 108 Z" fill="#c4c0b6"/><path d="M74 102 L62 124 L70 128 L81 108 Z" fill="#c4c0b6"/>
+    <g transform="rotate(-15 96 132)"><rect x="80" y="126" width="32" height="7" rx="2" fill="#3a3a40"/><rect x="84" y="131" width="8" height="16" rx="2" fill="#5a4030"/></g>
+    ${neck('#c6a084')}${face('#e2c0a2')}
+    <path d="M39 56 C38 70 40 75 43 78 L45 54 Z M81 56 C82 70 80 75 77 78 L75 54 Z" fill="#1e2a2a"/>
+    <path d="M47 64 L55 63" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><path d="M65 63 L73 64" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+    ${brows(57, -1.5, 1.8)}
+    ${mouth('M53 76 Q61 83 68 75')}
+    <path d="M42 47 C42 26 50 21 60 21 C70 21 78 26 78 47 Z" fill="#232328"/>
+    <rect x="42" y="40" width="36" height="5" fill="#4f9f9a"/>
+    <ellipse cx="60" cy="47" rx="37" ry="7" fill="#1b1b1f"/>`,
+
+  rat: `
+    <circle cx="37" cy="34" r="11" fill="#2e2222"/><circle cx="37" cy="34" r="5.5" fill="#6a3a3a"/>
+    <circle cx="83" cy="34" r="11" fill="#2e2222"/><circle cx="83" cy="34" r="5.5" fill="#6a3a3a"/>
+    ${torso('#3a2c2c')}
+    <path d="M33 72 C29 40 44 31 60 31 C76 31 91 40 87 72 L85 100 L35 100 Z" fill="#2e2222"/>
+    ${face('#b89a88', 19, 22, 66)}
+    <path d="M41 58 C46 51 74 51 79 58 L79 63 L41 63 Z" fill="#000" opacity=".4"/>
+    <path d="M47 64 L55 66 L47 67 Z M73 64 L65 66 L73 67 Z" fill="#ff3b3b"/>
+    <path d="M52 76 L68 76 L66 81 L54 81 Z" fill="#1a1010"/>
+    <rect x="56" y="76" width="3.6" height="6.5" fill="#f0e6c8"/><rect x="60.4" y="76" width="3.6" height="6.5" fill="#f0e6c8"/>`,
+
+  ratboss: `
+    <path d="M100 14 L104 160" stroke="#6a4a30" stroke-width="5"/>
+    <path d="M86 18 L116 12" stroke="#8a5a3a" stroke-width="4"/>
+    <path d="M88 18 L86 34 M96 16 L95 32 M104 15 L104 31 M112 13 L113 29" stroke="#8a5a3a" stroke-width="3"/>
+    ${torso('#3a2a24', 10)}
+    <ellipse cx="22" cy="118" rx="20" ry="10" fill="#4a3428"/><ellipse cx="98" cy="118" rx="20" ry="10" fill="#4a3428"/>
+    ${neck('#8a6a5a')}${face('#a8887a', 25, 27)}
+    <circle cx="35" cy="56" r="6" fill="#8a6a5a"/><circle cx="85" cy="56" r="6" fill="#8a6a5a"/>
+    ${eyes('#ffd23a', 58, 2.2)}${brows(51, 3, 3)}
+    <path d="M38 66 L82 66 L77 90 L43 90 Z" fill="#5a4a42" stroke="#8a6a50" stroke-width="2"/>
+    <path d="M46 74 L74 74 M46 81 L74 81 M52 70 L52 88 M60 70 L60 88 M68 70 L68 88" stroke="#2a1e1a" stroke-width="1.6"/>
+    <path d="M48 38 L56 48" stroke="#7a5a4a" stroke-width="2"/>`,
+
+  collector: `
+    ${torso('#1e1e24', 2)}
+    <path d="M50 103 L60 128 L70 103 Z" fill="#e8e4dc"/>
+    <path d="M58 106 L62 106 L62 126 L60 130 L58 126 Z" fill="#0c0c0e"/>
+    <path d="M42 110 Q60 132 78 110" stroke="#d9b46c" stroke-width="2" fill="none"/>
+    ${neck('#b08c74')}${face('#d0ac92')}
+    <rect x="42" y="59" width="15" height="8" rx="3" fill="#0a0a0c"/><rect x="63" y="59" width="15" height="8" rx="3" fill="#0a0a0c"/>
+    <path d="M57 62 L63 62" stroke="#0a0a0c" stroke-width="2"/>
+    ${mouth('M54 79 Q62 81 67 76')}
+    <path d="M38 58 C36 36 54 31 66 33 C80 35 85 46 82 58 C76 45 60 41 38 58 Z" fill="#141418"/>`,
+
+  puppet: `
+    <path d="M38 0 L42 50 M82 0 L78 50 M24 0 L28 112 M96 0 L92 112" stroke="#d9d0c0" stroke-width="1" opacity=".6"/>
+    ${torso('#5a3a48')}
+    <path d="M30 108 L36 116 L42 108 L48 116 L54 108 L60 116 L66 108 L72 116 L78 108 L84 116 L90 108 L88 104 L32 104 Z" fill="#e8dcc8"/>
+    <rect x="56" y="82" width="8" height="22" fill="#a8906c"/>
+    <circle cx="60" cy="62" r="23" fill="#d8c6a8"/>
+    <circle cx="51" cy="60" r="5" fill="#1e1418"/><circle cx="69" cy="60" r="5" fill="#1e1418"/>
+    <path d="M49 58 L53 62 M53 58 L49 62 M67 58 L71 62 M71 58 L67 62" stroke="#d8c6a8" stroke-width="1.2"/>
+    <circle cx="44" cy="70" r="4" fill="#d46a6a" opacity=".5"/><circle cx="76" cy="70" r="4" fill="#d46a6a" opacity=".5"/>
+    ${mouth('M44 74 Q60 90 76 74', '#5a2a2a', 2)}
+    <path d="M48 78 L46 82 M54 82 L53 86 M60 83 L60 87 M66 82 L67 86 M72 78 L74 82" stroke="#5a2a2a" stroke-width="1.2"/>`,
+
+  marion: `
+    <ellipse cx="20" cy="22" rx="8" ry="6" fill="#f2ece6"/><ellipse cx="100" cy="22" rx="8" ry="6" fill="#f2ece6"/>
+    <path d="M16 26 L14 160 M20 28 L24 160 M24 26 L34 160 M96 26 L86 160 M100 28 L96 160 M104 26 L106 160" stroke="#e8e0f0" stroke-width=".9" opacity=".55"/>
+    ${torso('#4a2a4a')}
+    <path d="M44 100 L60 112 L76 100 L74 92 L46 92 Z" fill="#2e1a2e"/>
+    ${neck('#ddd4cc')}${face('#f2ece6')}
+    <circle cx="60" cy="31" r="12" fill="#14101a"/>
+    <path d="M38 62 C36 40 48 36 60 36 C72 36 84 40 82 62 C78 50 70 46 60 46 C50 46 42 50 38 62 Z" fill="#14101a"/>
+    <path d="M46 63 Q51 59 56 63 M64 63 Q69 59 74 63" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M46 75 Q60 92 74 75 Q60 84 46 75 Z" fill="#c8323c"/>
+    <path d="M44 70 L42 74 M76 70 L78 74" stroke="#c8323c" stroke-width="1.2"/>`,
+
+  purger: `
+    <path d="M14 160 C16 120 30 100 60 98 C90 100 104 120 106 160 Z" fill="#8a8f96"/>
+    ${torso('#bfc4ca')}
+    <path d="M46 106 L74 106 L72 160 L48 160 Z" fill="#ece8e0"/>
+    <circle cx="60" cy="126" r="8" fill="none" stroke="#d9b46c" stroke-width="2"/>
+    <path d="M60 114 L60 118 M60 134 L60 138 M48 126 L52 126 M68 126 L72 126" stroke="#d9b46c" stroke-width="2"/>
+    ${neck('#9aa0a8')}
+    <ellipse cx="60" cy="62" rx="23" ry="27" fill="#d8dce0"/>
+    <path d="M37 58 C40 40 80 40 83 58" stroke="#aab0b8" stroke-width="2" fill="none"/>
+    <rect x="41" y="60" width="38" height="7" rx="3.5" fill="#1a1a1e"/>
+    <rect x="45" y="62.5" width="30" height="2" rx="1" fill="#ffcf6a"/>
+    <path d="M60 70 L60 86" stroke="#aab0b8" stroke-width="1.5"/>`,
+
+  aurel: `
+    <circle cx="60" cy="58" r="42" fill="none" stroke="#d9b46c" stroke-width="3" opacity=".85"/>
+    <circle cx="60" cy="58" r="48" fill="none" stroke="#d9b46c" stroke-width="1" opacity=".4"/>
+    ${torso('#eae4d8', 4)}
+    <path d="M55 102 L65 102 L65 160 L55 160 Z" fill="#d9b46c"/>
+    <path d="M60 116 C54 116 53 124 52 130 L68 130 C67 124 66 116 60 116 Z" fill="#d9b46c" stroke="#8a6a30"/>
+    <circle cx="60" cy="133" r="2.5" fill="#8a6a30"/>
+    <path d="M34 74 C30 40 44 30 60 30 C76 30 90 40 86 74 L82 100 L38 100 Z" fill="#f4efe6"/>
+    ${face('#e6cdb8', 18, 24, 64)}
+    <path d="M47 64 Q51 67 55 64 M65 64 Q69 67 73 64" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${mouth('M55 79 Q60 81 65 79', '#8a5a50', 1.5)}
+    <path d="M44 72 L48 80 M76 72 L72 80" stroke="#c4a894" stroke-width="1"/>`,
+};
+const FOE_BY_NAME = Object.fromEntries(Object.entries(FOES).map(([k, f]) => [f.name, k]));
+function svgFor(key, small) {
+  if (!ART[key]) return null;
+  const vb = small ? '30 32 60 60' : '0 0 120 160';
+  return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">${ART[key]}</svg>`;
+}
+
+/* =========================================================
    진행 / 저장
    ========================================================= */
 let G = null;   // 게임 진행 상태
@@ -362,20 +521,20 @@ function showTitle() {
   document.getElementById('tHelp').onclick = () => showHelp();
 }
 
-function portraitHtml(color, name) {
-  return `<div class="bigpt serif" style="--c:${color}">${name[0]}</div>`;
+function portraitHtml(color, name, key) {
+  return `<div class="bigpt serif" style="--c:${color}">${svgFor(key) || name[0]}</div>`;
 }
 
 let typing = null;
 function showVN(s, text) {
-  let name = '', color = null;
+  let name = '', color = null, key = null;
   if (s) {
-    if (s.who === 'foe') { name = s.name; color = '#7a1a26'; }
-    else { name = HEROES[s.who].name; color = HEROES[s.who].color; }
+    if (s.who === 'foe') { name = s.name; color = '#7a1a26'; key = FOE_BY_NAME[s.name]; }
+    else { name = HEROES[s.who].name; color = HEROES[s.who].color; key = s.who; }
   }
   app.innerHTML = `<div class="vn">
     <button class="sm skip" id="vSkip">장면 넘기기 ▶▶</button>
-    <div class="stage">${color ? portraitHtml(color, name) : ''}</div>
+    <div class="stage">${color ? portraitHtml(color, name, key) : ''}</div>
     <div class="box"><div class="nm">${name}</div><div class="tx ${s ? '' : 'narr'} serif" id="tx"></div><div class="hint">클릭 ▼</div></div>
   </div>`;
   const tx = document.getElementById('tx');
@@ -408,7 +567,7 @@ function showJoin(s) {
   if (!G.joined.includes(s.id)) G.joined.push(s.id);
   G.hp[s.id] = G.maxHp[s.id];
   const h = HEROES[s.id];
-  app.innerHTML = `<div class="join">${portraitHtml(h.color, h.name)}
+  app.innerHTML = `<div class="join">${portraitHtml(h.color, h.name, s.id)}
     <div class="t serif">${s.text}</div><div class="s">${h.title} · 체력 ${G.maxHp[s.id]} · 스킬: ${h.skills.map(id => SK[id].name).join(', ')}</div>
     <div class="s">클릭해서 계속</div></div>`;
   app.onclick = () => next();
@@ -549,7 +708,7 @@ function infoHtml(u) {
   if (u.vuln) st.push(`<span class="st vuln">취약</span>`);
   if (u.guard) st.push(`<span class="st guard">방어 ${u.guard}</span>`);
   const rc = u.res > 0 ? 'pos' : u.res < 0 ? 'neg' : '';
-  return `<div class="pt serif" style="--c:${u.color}">${u.name[0]}</div>
+  return `<div class="pt serif" style="--c:${u.color}">${svgFor(u.key, true) || u.name[0]}</div>
     <div class="meta"><div class="nm">${u.name}${u.boss ? '<span class="boss">BOSS</span>' : ''}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="sub"><span>${Math.max(0, u.hp)}/${u.maxHp}</span><span class="res ${rc}" title="앞면 확률 ${Math.round(headChance(u) * 100)}%">결의 ${u.res > 0 ? '+' : ''}${u.res}</span></div>
