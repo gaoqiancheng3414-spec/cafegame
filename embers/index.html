@@ -418,14 +418,14 @@ function bodyShadeB({ sw = 36, sy = 106 } = {}) {
 }
 
 const FACES = {
-  f: 'M39.8 52 C39.8 65 43.5 74.5 51 81 C54.5 84 57.8 85 60 85 C62.2 85 65.5 84 69 81 C76.5 74.5 80.2 65 80.2 52 C80.2 38.5 71.5 31 60 31 C48.5 31 39.8 38.5 39.8 52 Z',
-  m: 'M39.2 52 C39.2 66.5 42.6 75.5 49.8 82 C54 85.5 57.5 86.6 60 86.6 C62.5 86.6 66 85.5 70.2 82 C77.4 75.5 80.8 66.5 80.8 52 C80.8 38 71.5 30.5 60 30.5 C48.5 30.5 39.2 38 39.2 52 Z',
+  f: 'M40 50 C40 62 42.2 70.5 47.2 77.2 L55.8 84.4 Q60 86.6 64.2 84.4 L72.8 77.2 C77.8 70.5 80 62 80 50 C80 37.5 71.5 30.5 60 30.5 C48.5 30.5 40 37.5 40 50 Z',
+  m: 'M39.2 50 C39.2 63 40.6 71.5 44.6 78 L54.6 85.8 Q60 88.2 65.4 85.8 L75.4 78 C79.4 71.5 80.8 63 80.8 50 C80.8 37 71.5 30 60 30 C48.5 30 39.2 37 39.2 50 Z',
   c: 'M40 53 C40 66.5 44.5 75 52 80.6 C55.5 83 58 83.8 60 83.8 C62 83.8 64.5 83 68 80.6 C75.5 75 80 66.5 80 53 C80 39 71 31.5 60 31.5 C49 31.5 40 39 40 53 Z',
   big: 'M36 50 C36 68 41 80 50 86 C54 88.5 57.5 89.5 60 89.5 C62.5 89.5 66 88.5 70 86 C79 80 84 68 84 50 C84 35 73 27.5 60 27.5 C47 27.5 36 35 36 50 Z',
 };
-const EYES = { f: { ew: 5.3, eh: 5.2, lash: 1.8, flick: true }, m: { ew: 5.1, eh: 4.2, lash: 1.55, flick: false }, c: { ew: 5.5, eh: 5.8, lash: 1.7, flick: true }, big: { ew: 4.8, eh: 3.4, lash: 1.6, flick: false } };
+const EYES = { f: { ew: 5.4, eh: 3.8, lash: 2, flick: true }, m: { ew: 5.3, eh: 3.1, lash: 1.9, flick: false }, c: { ew: 5.5, eh: 4.7, lash: 1.8, flick: true }, big: { ew: 4.8, eh: 3.4, lash: 1.6, flick: false } };
 const EARX = { f: 40.5, m: 39.9, c: 40.7, big: 36.7 };
-const SCALE = { f: .86, m: .86, c: .92, big: .9 };
+const SCALE = { f: .82, m: .8, c: .9, big: .88 };
 
 const MOUTHS = {
   neutral: c => S('M57.8 77.4 Q60 78 62.2 77.4', c.lipL, 1) + S('M59.1 79.4 L60.9 79.4', c.sh, .8, .7),
@@ -439,14 +439,14 @@ const MOUTHS = {
 // 웹툰풍 머리: { defs, neck, face, g(머리 축소 그룹), c }
 function aHead(id, o) {
   const type = o.type || 'f';
-  const P = { eyeY: 61.8, eye: '#7a3a2a', brow: '#3a2024', bw: type === 'm' || type === 'big' ? 1.7 : 1.15, bIn: 0, bOut: 0,
+  const P = { eyeY: 61.8, eye: '#7a3a2a', brow: '#3a2024', bw: type === 'm' || type === 'big' ? 2.1 : 1.45, bIn: .5, bOut: 0,
     mouth: 'neutral', blush: 0, closed: null, glow: false, nw: { f: 5.2, m: 6.6, c: 4.8, big: 10 }[type], k: SCALE[type], ...EYES[type], ...o };
-  const s = P.skin, sh = shade(s, -.13), shd = shade(s, -.3);
+  const s = P.skin, sh = shade(s, -.17), shd = shade(s, -.34);
   const c = { s, sh, shd, lipL: '#9a4a4c' };
   const ex = 50.6, ey = P.eyeY, w = P.ew, h = P.eh, X = ex + .5;
   // 눈: 홍채가 눈 높이를 거의 채우고 윗부분은 속눈썹 그림자에 가려지게
-  const white = `M${ex - w} ${ey + h * .15} C${ex - w + .4} ${ey - h * .75} ${ex - w * .4} ${ey - h} ${ex + w * .1} ${ey - h} C${ex + w * .6} ${ey - h} ${ex + w - .2} ${ey - h * .6} ${ex + w} ${ey - h * .1} C${ex + w - .6} ${ey + h * .7} ${ex + w * .4} ${ey + h * .92} ${ex} ${ey + h * .92} C${ex - w * .5} ${ey + h * .92} ${ex - w + .6} ${ey + h * .65} ${ex - w} ${ey + h * .15} Z`;
-  const top = `M${ex - w - .2} ${ey + h * .2} C${ex - w + .4} ${ey - h * .75} ${ex - w * .4} ${ey - h} ${ex + w * .1} ${ey - h} C${ex + w * .6} ${ey - h} ${ex + w - .2} ${ey - h * .6} ${ex + w + .1} ${ey - h * .1}`;
+  const white = `M${ex - w} ${ey - h * .14} C${ex - w + .4} ${ey - h * .75} ${ex - w * .4} ${ey - h} ${ex + w * .1} ${ey - h} C${ex + w * .6} ${ey - h} ${ex + w - .2} ${ey - h * .6} ${ex + w} ${ey - h * .1} C${ex + w - .6} ${ey + h * .7} ${ex + w * .4} ${ey + h * .92} ${ex} ${ey + h * .92} C${ex - w * .5} ${ey + h * .92} ${ex - w + .6} ${ey + h * .65} ${ex - w} ${ey - h * .14} Z`;
+  const top = `M${ex - w - .2} ${ey - h * .1} C${ex - w + .4} ${ey - h * .75} ${ex - w * .4} ${ey - h} ${ex + w * .1} ${ey - h} C${ex + w * .6} ${ey - h} ${ex + w - .2} ${ey - h * .6} ${ex + w + .1} ${ey - h * .1}`;
   let eye, hl = '';
   if (P.closed === 'happy') {
     eye = S(`M${ex - w} ${ey + 1.2} Q${ex} ${ey - h * .8} ${ex + w} ${ey + .8}`, INK, 1.7) + (P.flick ? S(`M${ex - w} ${ey + 1.2} l-1.8 .6`, INK, 1.1) : '');
@@ -456,36 +456,36 @@ function aHead(id, o) {
   } else {
     eye = F(white, '#fffdfb') +
       `<g clip-path="url(#${id}_ec)">` +
-        `<ellipse cx="${X}" cy="${ey + h * .12}" rx="${w * .66}" ry="${h * .98}" fill="url(#${id}_ir)" stroke="${INK}" stroke-width=".5"/>` +
-        `<ellipse cx="${X}" cy="${ey + h * .12}" rx="${w * .46}" ry="${h * .7}" fill="none" stroke="${shade(P.eye, .45)}" stroke-width=".4" opacity=".6"/>` +
-        `<ellipse cx="${X}" cy="${ey + h * .02}" rx="${w * .3}" ry="${h * .5}" fill="#140c10"/>` +
-        `<ellipse cx="${X}" cy="${ey + h * .62}" rx="${w * .44}" ry="${h * .24}" fill="${shade(P.eye, .62)}" opacity=".75"/>` +
+        `<ellipse cx="${X}" cy="${ey + h * .12}" rx="${w * .5}" ry="${h * .96}" fill="url(#${id}_ir)" stroke="${INK}" stroke-width=".5"/>` +
+        `<ellipse cx="${X}" cy="${ey + h * .12}" rx="${w * .34}" ry="${h * .68}" fill="none" stroke="${shade(P.eye, .45)}" stroke-width=".4" opacity=".6"/>` +
+        `<ellipse cx="${X}" cy="${ey + h * .02}" rx="${w * .17}" ry="${h * .42}" fill="#140c10"/>` +
+        `<ellipse cx="${X}" cy="${ey + h * .62}" rx="${w * .32}" ry="${h * .22}" fill="${shade(P.eye, .55)}" opacity=".6"/>` +
         F(white, `url(#${id}_ls)`) +
       `</g>` +
       S(top, INK, P.lash) +
-      S(`M${ex - w - .2} ${ey + h * .2} C${ex - w + .3} ${ey - h * .55} ${ex - w * .6} ${ey - h * .95} ${ex - w * .15} ${ey - h * .99}`, INK, P.lash * 1.55) +
+      S(`M${ex - w - .2} ${ey - h * .1} C${ex - w + .3} ${ey - h * .55} ${ex - w * .6} ${ey - h * .95} ${ex - w * .15} ${ey - h * .99}`, INK, P.lash * 1.55) +
       (P.flick ? F(`M${ex - w + .2} ${ey - h * .28} L${ex - w - 2.4} ${ey - h * .42} L${ex - w - .3} ${ey + h * .25} Z`, INK) : '') +
       S(`M${ex - w + .7} ${ey + h * .55} C${ex - w * .45} ${ey + h * .95} ${ex - w * .05} ${ey + h * .98} ${ex + w * .3} ${ey + h * .9}`, INK, .55, .6) +
       S(`M${ex - w * .75} ${ey - h - 1.2} C${ex - w * .25} ${ey - h - 2.1} ${ex + w * .4} ${ey - h - 2} ${ex + w * .8} ${ey - h - .9}`, INK, .5, .4);
-    hl = [X, 120 - X].map(x => `<circle cx="${x - w * .26}" cy="${ey - h * .32}" r="${h * .24}" fill="#fff"/><circle cx="${x + w * .24}" cy="${ey + h * .36}" r="${h * .1}" fill="#fff" opacity=".9"/>`).join('');
+    hl = [X, 120 - X].map(x => `<circle cx="${x - w * .18}" cy="${ey - h * .28}" r="${h * .16}" fill="#fff"/>`).join('');
   }
   const glow = P.glow ? MIR(`<ellipse cx="${ex}" cy="${ey}" rx="${w + 3}" ry="${h + 2.5}" fill="url(#${id}_gw)"/>`) : '';
   // 눈썹: 눈 바로 위, 안쪽이 굵고 바깥이 가는 모양
-  const by = ey - h - 3, yi = by + P.bIn, yo = by + 1 + P.bOut, yp = by - 1.4 + (P.bIn + P.bOut) * .3, T = P.bw;
+  const by = ey - h - 2.4, yi = by + P.bIn, yo = by + 1 + P.bOut, yp = by - 1.4 + (P.bIn + P.bOut) * .3, T = P.bw;
   const brow = F(`M55.9 ${yi} Q50.6 ${yp} 44.4 ${yo} Q50.6 ${yp + T * .9} 55.7 ${yi + T * 1.15} Z`, P.brow);
   const ER = EARX[type];
   const ear = O(`M${ER + .3} 56 C${ER - 3.2} 54.8 ${ER - 4.3} 58 ${ER - 3.7} 61.5 C${ER - 3} 64.8 ${ER - 1.5} 66.6 ${ER + .6} 66.2 Z`, s, .8) + S(`M${ER - .6} 58 C${ER - 2.5} 58 ${ER - 2.9} 61 ${ER - 2.1} 63.4`, shd, .6, .7);
   const blush = P.blush ? MIR(`<ellipse cx="46.8" cy="70" rx="3.8" ry="1.8" fill="#ff7a8a" opacity="${P.blush * .6}"/>` + S('M45.3 70.8 l1.1 -1.5 M47.1 71 l1.1 -1.5 M48.9 70.8 l1 -1.4', '#e85a6a', .45, P.blush)) : '';
-  const nose = F('M60.6 68 L61.5 71 L59.8 71.3 Z', sh, .95) + S('M59.8 71.3 L60.7 71.4', shd, .55, .6);
+  const nose = S('M62.4 62.5 C62.6 65.5 62.9 68 63.2 70', sh, .8, .9) + F('M61 68.4 L62.2 71.1 L59.6 71.4 Z', sh, .95) + S('M58.6 71.4 Q60 72 61.6 71.3', shd, .6, .8);
   const mouth = typeof P.mouth === 'function' ? P.mouth(c) : MOUTHS[P.mouth](c);
   const nw = P.nw;
   const neck = O(`M${60 - nw} 74 L${60 - nw - .3} 95.5 Q60 98.5 ${60 + nw + .3} 95.5 L${60 + nw} 74 Z`, s, .9) +
     F(`M${60 - nw + .45} 76 L${60 + nw - .45} 76 L${60 + nw - .2} 83 Q60 87.5 ${60 - nw + .2} 82 Z`, sh);
   const defs = LG(`${id}_ir`, [[0, shade(P.eye, -.62)], [.42, P.eye], [1, shade(P.eye, .42)]]) +
-    LG(`${id}_ls`, [[0, INK, .4], [.32, INK, 0]]) +
+    LG(`${id}_ls`, [[0, INK, .6], [.42, INK, 0]]) +
     RG(`${id}_gw`, [[0, P.eye, .45], [1, P.eye, 0]]) +
-    `<clipPath id="${id}_ec"><path d="${white}"/></clipPath>`;
-  const face = MIR(ear) + O(FACES[type], s, 1) + blush + MIR(eye) + hl + glow + MIR(brow) + nose + mouth;
+    `<clipPath id="${id}_ec"><path d="${white}"/></clipPath><clipPath id="${id}_fc"><path d="${FACES[type]}"/></clipPath>`;
+  const face = MIR(ear) + O(FACES[type], s, 1) + `<g clip-path="url(#${id}_fc)">${F('M71 36 C77 47 78.5 60 75.5 71 C73.5 78 69 83 63 87.5 L90 92 L90 28 Z', sh)}</g>` + `<path d="${FACES[type]}" fill="none" stroke="${INK}" stroke-width="1.1"/>` + blush + MIR(eye) + hl + glow + MIR(brow) + nose + mouth;
   const g = str => `<g transform="translate(60 62) scale(${P.k}) translate(-60 -62)">${str}</g>`;
   return { defs, neck, face, g, c, P };
 }
