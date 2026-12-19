@@ -393,485 +393,367 @@ const STORY = [
 ];
 
 /* =========================================================
-   캐릭터 그림 (SVG) — viewBox 0 0 120 160, 얼굴 중심 (60,62)
-   사실적인 인물화: 피부 음영, 홍채·속눈썹, 코·입술 볼륨, 머리카락 결, 옷 주름
+   캐릭터 그림 (SVG, 웹툰 스타일) — viewBox 0 0 120 160, 얼굴 중심 (60,62)
+   깔끔한 외곽선 + 2단 셀 음영, 큰 눈·작은 코와 입, 자연스러운 목·어깨 비율
    ========================================================= */
-const ink = '#1a1014';
+const INK = '#2e1c22';
 const shade = (h, a) => '#' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
   .map(v => clamp(Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a), 0, 255).toString(16).padStart(2, '0')).join('');
 const stops = s => s.map(([o, c, op = 1]) => `<stop offset="${o}" stop-color="${c}"${op !== 1 ? ` stop-opacity="${op}"` : ''}/>`).join('');
 const LG = (id, s, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(s)}</linearGradient>`;
 const RG = (id, s, cx = .5, cy = .5, r = .5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(s)}</radialGradient>`;
-// 좌우 대칭: 왼쪽만 그리면 오른쪽은 거울상으로
 const MIR = s => `${s}<g transform="translate(120 0) scale(-1 1)">${s}</g>`;
-const ln = (d, c, w = .5, op = .5) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
-const fill = (d, c, op = 1) => `<path d="${d}" fill="${c}"${op !== 1 ? ` opacity="${op}"` : ''}/>`;
-const bodyPath = (w = 0) => `M${4 - w} 160 C${5 - w} 132 ${14 - w} 116 ${32 - w * .5} 110 C42 107 49 104 51 99 L69 99 C71 104 78 107 ${88 + w * .5} 110 C${106 + w} 116 ${115 + w} 132 ${116 + w} 160 Z`;
+// O: 외곽선 있는 면 / F: 외곽선 없는 면 / S: 선
+const O = (d, f, w = .9) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const F = (d, f, op = 1) => `<path d="${d}" fill="${f}"${op !== 1 ? ` opacity="${op}"` : ''}/>`;
+const S = (d, c, w = .6, op = 1) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"${op !== 1 ? ` opacity="${op}"` : ''}/>`;
+const bodyA = (w = 0) => `M${6 - w} 160 C${8 - w} 126 ${20 - w} 107 40 101.5 C47 99.6 51.5 97.6 53.5 94 L66.5 94 C68.5 97.6 73 99.6 80 101.5 C${100 + w} 107 ${112 + w} 126 ${114 + w} 160 Z`;
+const bodyShade = (w = 0) => `M80 101.5 C${100 + w} 107 ${112 + w} 126 ${114 + w} 160 L94 160 C94 136 90 116 80 104 Z`;
 
-const FACE = {
-  f: { hw: 19.4, jaw: 9.2, chin: 87.6 },   // 여성
-  m: { hw: 20.8, jaw: 12, chin: 89.6 }, // 남성
-  c: { hw: 19, jaw: 9, chin: 86 }, // 아이
+const FACES = {
+  f: 'M39.5 52 C39.5 66 43.5 75.5 51.5 81.8 C55 84.6 58 85.6 60 85.6 C62 85.6 65 84.6 68.5 81.8 C76.5 75.5 80.5 66 80.5 52 C80.5 38.5 71.5 31 60 31 C48.5 31 39.5 38.5 39.5 52 Z',
+  m: 'M39 52 C39 67 43 76 50.5 82.4 C54.5 85.6 57.5 86.6 60 86.6 C62.5 86.6 65.5 85.6 69.5 82.4 C77 76 81 67 81 52 C81 38 71.5 30.5 60 30.5 C48.5 30.5 39 38 39 52 Z',
+  c: 'M40 53 C40 67 44.5 75.5 52 80.8 C55.5 83.2 58 84 60 84 C62 84 64.5 83.2 68 80.8 C75.5 75.5 80 67 80 53 C80 39 71 31.5 60 31.5 C49 31.5 40 39 40 53 Z',
+  big: 'M36 50 C36 68 41 80 50 86 C54 88.5 57.5 89.5 60 89.5 C62.5 89.5 66 88.5 70 86 C79 80 84 68 84 50 C84 35 73 27.5 60 27.5 C47 27.5 36 35 36 50 Z',
 };
-function facePath({ hw, jaw, chin, top }) {
-  const L = 60 - hw, Rr = 60 + hw;
-  return `M60 ${top} C${60 + hw * .62} ${top} ${Rr} ${top + 8} ${Rr} ${top + 21} C${Rr} ${top + 30} ${Rr - .8} ${top + 36} ${60 + jaw + 3} ${chin - 9} C${60 + jaw} ${chin - 5} 64.5 ${chin} 60 ${chin} C55.5 ${chin} ${60 - jaw} ${chin - 5} ${60 - jaw - 3} ${chin - 9} C${L + .8} ${top + 36} ${L} ${top + 30} ${L} ${top + 21} C${L} ${top + 8} ${60 - hw * .62} ${top} 60 ${top} Z`;
-}
+const EYES = { f: { ew: 5.4, eh: 4.8, lash: 1.7, flick: true }, m: { ew: 5.2, eh: 3.9, lash: 1.45, flick: false }, c: { ew: 5.6, eh: 5.4, lash: 1.6, flick: true }, big: { ew: 5, eh: 3.4, lash: 1.6, flick: false } };
+const NECK = { f: 5.6, m: 7, c: 5, big: 10 };
+const EARX = { f: 40.2, m: 39.7, c: 40.7, big: 36.7 };
 
-// 사람 머리 한 개: { defs, neck, face, c }
-function head(id, o) {
-  const P = { top: 34, eyeY: 63.3, eyeW: 5.3, eyeH: 3.05, tilt: .5, iris: '#4a2a1a', browC: '#2a1a14', browT: 1.5, browIn: 0, browOut: 0, browY: 56.5,
-    lip: '#b0605a', lipW: 4.8, lipF: 1, mouthY: 79.6, smile: 0, lashes: false, blush: 0, age: 0, closed: null, contour: 0, liner: ink,
-    noseY: 73, neckW: 8, ...FACE[o.type || 'f'], ...o };
-  const s = P.skin, sD = shade(s, -.2), sDD = shade(s, -.42), sL = shade(s, .3);
-  const c = { s, sD, sDD, sL };
+const MOUTHS = {
+  neutral: c => S('M57.6 77.4 Q60 78.1 62.4 77.4', c.lipL, 1) + S('M59 79.5 L61 79.5', c.sh, .8, .7),
+  smile: c => S('M56.8 76.8 Q60 79.3 63.2 76.8', c.lipL, 1) + S('M58.8 80 L61.2 80', c.sh, .8, .6),
+  soft: c => S('M58.3 77.6 Q60 78.3 61.7 77.6', c.lipL, .9) + S('M59.3 79.3 L60.7 79.3', c.sh, .7, .6),
+  smirk: c => S('M57 77.9 Q60.6 78.5 63.6 76.3', c.lipL, 1) + S('M59.2 79.8 L61.4 79.6', c.sh, .8, .6),
+  serious: c => S('M57.4 77.9 Q60 77.5 62.6 77.9', c.lipL, 1.05) + S('M58.8 79.8 L61.2 79.8', c.sh, .8, .6),
+  none: () => '',
+};
 
-  // ---- 눈 (왼쪽 기준, 거울상으로 오른쪽) ----
-  const cx = 51, cy = P.eyeY, w = P.eyeW, h = P.eyeH, ox = cx - w, oy = cy - P.tilt, ix = cx + w, iy = cy + .3;
-  const lidTop = `M${ix} ${iy} C${cx + w * .45} ${cy - h * 1.25} ${cx - w * .55} ${cy - h * 1.3} ${ox} ${oy}`;
-  const almond = `${lidTop} C${cx - w * .5} ${cy + h * .9} ${cx + w * .45} ${cy + h * .85} ${ix} ${iy} Z`;
-  let eye;
-  if (P.closed) {
-    const k = P.closed === 'happy' ? -h * 1.3 : h * .9;
-    eye = `<ellipse cx="${cx}" cy="${cy - .5}" rx="${w + 2.6}" ry="${h + 2.6}" fill="url(#${id}_so)" opacity=".7"/>` +
-      `<path d="M${ox} ${oy} Q${cx} ${cy + k} ${ix} ${iy}" stroke="${P.liner}" stroke-width="1.15" fill="none" stroke-linecap="round"/>` +
-      (P.lashes ? ln(`M${ox + .4} ${oy + .2} l-1.4 1.1 M${cx - w * .45} ${cy + k * .62} l-.9 1.5 M${cx + w * .05} ${cy + k * .72} l-.3 1.6`, P.liner, .6, .85) : '') +
-      ln(`M${ox + .5} ${oy - 2.3} Q${cx} ${cy - h * 1.7 + Math.min(0, k) * .4} ${ix - .5} ${iy - 2.1}`, sDD, .5, .45);
+// 웹툰풍 머리 한 개: { defs, neck, face, c }
+function aHead(id, o) {
+  const type = o.type || 'f';
+  const P = { eyeY: 61.5, eye: '#7a3a2a', brow: '#3a2024', bw: type === 'm' || type === 'big' ? 1.9 : 1.3, bIn: 0, bOut: 0, bY: 54,
+    mouth: 'neutral', blush: 0, closed: null, glow: false, ...EYES[type], ...o };
+  const s = P.skin, sh = shade(s, -.13), shd = shade(s, -.3);
+  const c = { s, sh, shd, lipL: '#9a4a4c' };
+  const ex = 50.6, ey = P.eyeY, w = P.ew, h = P.eh;
+  const white = `M${ex - w} ${ey} C${ex - w + .6} ${ey - h * .8} ${ex - w * .45} ${ey - h} ${ex} ${ey - h} C${ex + w * .5} ${ey - h} ${ex + w - .4} ${ey - h * .7} ${ex + w} ${ey - h * .2} C${ex + w - .4} ${ey + h * .75} ${ex + w * .45} ${ey + h} ${ex} ${ey + h} C${ex - w * .5} ${ey + h} ${ex - w + .4} ${ey + h * .6} ${ex - w} ${ey} Z`;
+  const top = `M${ex - w - .2} ${ey + .3} C${ex - w + .6} ${ey - h * .8} ${ex - w * .45} ${ey - h} ${ex} ${ey - h} C${ex + w * .5} ${ey - h} ${ex + w - .4} ${ey - h * .7} ${ex + w + .1} ${ey - h * .2}`;
+  let eye, hl = '';
+  if (P.closed === 'happy') {
+    eye = S(`M${ex - w} ${ey + 1} Q${ex} ${ey - h * .9} ${ex + w} ${ey + .6}`, INK, 1.7) + (P.flick ? S(`M${ex - w} ${ey + 1} l-1.8 .6`, INK, 1.1) : '');
+  } else if (P.closed === 'calm') {
+    eye = S(`M${ex - w} ${ey} Q${ex} ${ey + h * .55} ${ex + w} ${ey - .2}`, INK, 1.5) +
+      S(`M${ex - w * .5} ${ey + h * .3} l-.5 1.3 M${ex} ${ey + h * .32} l0 1.4 M${ex - w * .85} ${ey + h * .1} l-1 1`, INK, .6, .8);
   } else {
-    eye = `<ellipse cx="${cx}" cy="${cy - .8}" rx="${w + 2.4}" ry="${h + 2.4}" fill="url(#${id}_so)" opacity=".4"/>` +
-      fill(almond, '#f2ebe4') +
-      `<g clip-path="url(#${id}_ce)">` +
-        `<circle cx="${cx + .3}" cy="${cy + .25}" r="${h * 1.24}" fill="url(#${id}_ir)" stroke="${shade(P.iris, -.7)}" stroke-width=".35"/>` +
-        `<circle cx="${cx + .3}" cy="${cy + .25}" r="${h * .42}" fill="#0b0707"/>` +
-        `<ellipse cx="${cx + .3}" cy="${cy + h * .62}" rx="${h * .8}" ry="${h * .38}" fill="${shade(P.iris, .55)}" opacity=".45"/>` +
-        fill(almond, `url(#${id}_ld)`) +
+    eye = F(white, '#fffdfb') +
+      `<g clip-path="url(#${id}_ec)">` +
+        `<ellipse cx="${ex + .3}" cy="${ey + .4}" rx="${w * .6}" ry="${h * .88}" fill="url(#${id}_ir)" stroke="${INK}" stroke-width=".5"/>` +
+        `<ellipse cx="${ex + .3}" cy="${ey + .1}" rx="${w * .27}" ry="${h * .45}" fill="#140c10"/>` +
+        `<ellipse cx="${ex + .3}" cy="${ey + h * .55}" rx="${w * .42}" ry="${h * .24}" fill="${shade(P.eye, .6)}" opacity=".7"/>` +
+        F(white, `url(#${id}_ls)`) +
       `</g>` +
-      `<path d="${lidTop}${P.lashes ? ' l-1.3 -.55' : ''}" stroke="${P.liner}" stroke-width="${P.lashes ? 1.6 : 1.35}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
-      '' +
-      ln(`M${ix - .4} ${iy - 1.7} C${cx + w * .4} ${cy - h * 2} ${cx - w * .55} ${cy - h * 2.05} ${ox + .4} ${oy - 1.3}`, sDD, .55, .4) +
-      ln(`M${ox + .7} ${oy + .5} C${cx - w * .45} ${cy + h * 1.05} ${cx + w * .45} ${cy + h * 1} ${ix - .3} ${iy + .4}`, sDD, .4, .18);
+      S(top, INK, P.lash) +
+      S(`M${ex - w - .2} ${ey + .3} C${ex - w + .4} ${ey - h * .6} ${ex - w * .6} ${ey - h * .95} ${ex - w * .2} ${ey - h * .98}`, INK, P.lash * 1.5) +
+      (P.flick ? F(`M${ex - w + .3} ${ey - h * .3} L${ex - w - 2.6} ${ey - h * .5} L${ex - w - .4} ${ey + .8} Z`, INK) : '') +
+      S(`M${ex - w * .55} ${ey + h * .88} C${ex - w * .2} ${ey + h * 1.02} ${ex + w * .25} ${ey + h * 1.02} ${ex + w * .5} ${ey + h * .85}`, INK, .55, .55) +
+      S(`M${ex - w * .8} ${ey - h - 1.1} C${ex - w * .3} ${ey - h - 2.2} ${ex + w * .35} ${ey - h - 2.1} ${ex + w * .75} ${ey - h - 1.1}`, INK, .5, .4);
+    hl = [50.9, 69.1].map(X => `<circle cx="${X - w * .22}" cy="${ey - h * .38}" r="${h * .2}" fill="#fff"/><circle cx="${X + w * .2}" cy="${ey + h * .3}" r="${h * .09}" fill="#fff" opacity=".85"/>`).join('');
   }
-  if (P.age) eye += ln(`M${ox - .6} ${oy + .4} l-2.4 -.8 M${ox - .4} ${oy + 1.5} l-2.2 .9 M${ox + 1} ${cy + h + 1.6} Q${cx} ${cy + h + 2.8} ${ix - .8} ${cy + h + 1.2}`, sDD, .4, .3 * P.age);
-  const catchL = P.closed ? '' : [51, 69].map(x => `<circle cx="${x - .5}" cy="${cy - h * .35}" r="${h * .3}" fill="#fff" opacity=".95"/><circle cx="${x + 1}" cy="${cy + h * .4}" r="${h * .12}" fill="#fff" opacity=".55"/>`).join('');
-
-  // ---- 눈썹 ----
-  const T = P.browT, by = P.browY;
-  const bi = [55.6, by + P.browIn], bo = [44.6, by + 1 + P.browOut], bp = [48.8, by - 1.3 + (P.browIn + P.browOut) * .35];
-  const brow = fill(`M${bi[0]} ${bi[1]} C${bi[0] - 2} ${bi[1] - 1.3} ${bp[0] + 2.2} ${bp[1]} ${bp[0]} ${bp[1]} C${bp[0] - 2.2} ${bp[1]} ${bo[0] + 1.4} ${bo[1] - .9} ${bo[0]} ${bo[1]} C${bo[0] + 1.6} ${bo[1] - .1 + T * .4} ${bp[0] - 1.6} ${bp[1] + T * .95} ${bp[0]} ${bp[1] + T} C${bp[0] + 2.4} ${bp[1] + T} ${bi[0] - 1.2} ${bi[1] + T * 1.25} ${bi[0] + .3} ${bi[1] + T * 1.15} Z`, P.browC, .92) +
-    ln(`M${bi[0] - 1} ${bi[1] + T * .9} l-.6 -${T * .8} M${bi[0] - 2.2} ${bi[1] + T * .8} l-.4 -${T * .7}`, P.browC, .35, .7);
-
-  // ---- 귀 ----
-  const L = 60 - P.hw;
-  const ear = fill(`M${L + 1.2} 58 C${L - 3.5} 54.5 ${L - 5.2} 63 ${L - 3.6} 68 C${L - 2.8} 71.5 ${L - 1} 74 ${L + 1.6} 73 Z`, shade(s, -.08)) +
-    ln(`M${L - .2} 60 C${L - 3} 59 ${L - 3.4} 64 ${L - 2.4} 67.5 C${L - 1.8} 69.5 ${L - .8} 70 ${L - .2} 69`, sDD, .7, .55);
-
-  // ---- 코 ----
-  const nose = `<g transform="translate(0 ${P.noseY - 73.5})">` +
-    ln('M63.4 62 C62.9 65.5 63.1 69 63.9 71.8', sD, 1.2, .22) +
-    ln('M59.5 62 L59.7 69.5', sL, 1, .35) +
-    `<ellipse cx="59.6" cy="71.3" rx="1.7" ry="1.4" fill="${sL}" opacity=".55"/>` +
-    MIR(`<ellipse cx="58.4" cy="74" rx=".7" ry=".32" fill="${sDD}" opacity=".22"/>`) +
-    
-    `<ellipse cx="60" cy="75.6" rx="3" ry=".8" fill="${sD}" opacity=".22"/></g>`;
-
-  // ---- 입술 ----
-  const my = P.mouthY, lw = P.lipW, f = P.lipF, sm = P.smile, cyc = my + sm, mid = my + .3 + sm * .35;
-  const mouth = typeof P.mouth === 'function' ? P.mouth(c) : (
-    fill(`M${60 - lw} ${cyc} C${60 - lw * .6} ${my - 1.1 * f} 58.3 ${my - 1.9 * f} 60 ${my - 1.25 * f} C61.7 ${my - 1.9 * f} ${60 + lw * .6} ${my - 1.1 * f} ${60 + lw} ${cyc} C${60 + lw * .5} ${mid} ${60 - lw * .5} ${mid} ${60 - lw} ${cyc} Z`, shade(P.lip, -.18)) +
-    fill(`M${60 - lw} ${cyc} C${60 - lw * .5} ${mid + .1} ${60 + lw * .5} ${mid + .1} ${60 + lw} ${cyc} C${60 + lw * .55} ${my + 2.9 * f} ${60 - lw * .55} ${my + 2.9 * f} ${60 - lw} ${cyc} Z`, P.lip) +
-    `<path d="M${60 - lw - .4} ${cyc - .1} C${60 - lw * .5} ${mid + .15} ${60 + lw * .5} ${mid + .15} ${60 + lw + .4} ${cyc - .1}" stroke="${shade(P.lip, -.6)}" stroke-width=".75" fill="none" stroke-linecap="round"/>` +
-    `<ellipse cx="60.6" cy="${my + 1.5 * f}" rx="${lw * .32}" ry=".55" fill="${shade(P.lip, .25)}" opacity=".55"/>` +
-    '');
-
-  // ---- 음영 / 주름 ----
-  const extra =
-    `<ellipse cx="54" cy="${P.top + 10}" rx="7" ry="3" fill="${sL}" opacity=".3"/>` +
-    MIR(`<ellipse cx="46.5" cy="69.5" rx="4.5" ry="2.6" fill="${sL}" opacity=".28"/>`) +
-    (P.blush ? MIR(`<ellipse cx="46.5" cy="72" rx="5.5" ry="3.4" fill="url(#${id}_bl)" opacity="${P.blush}"/>`) : '') +
-    (P.contour ? MIR(ln('M41.5 68 C44 74 48 78 51.5 80.5', sD, 2.2, .07 * P.contour)) : '') +
-    (P.age ? MIR(ln('M54.5 74.5 C52.5 77 52.3 80 53.6 82.5', sDD, .5, .3 * P.age)) + ln('M51 44 Q60 42.5 69 44 M52.5 47.5 Q60 46.2 67.5 47.5', sDD, .45, .3 * P.age) : '') +
-    (P.smile < -1 ? MIR(ln(`M54.8 74.3 C53 76.5 53 ${79 + sm * .3} 53.8 ${81 + sm * .3}`, sDD, .5, .4)) : '');
-
-  const defs = LG(`${id}_nk`, [[0, sDD], [.4, sD], [1, shade(s, -.08)]]) +
-    RG(`${id}_sk`, [[0, sL], [.55, s], [.88, shade(s, -.06)], [1, shade(s, -.13)]], .42, .4, .62) +
-    RG(`${id}_ir`, [[0, shade(P.iris, .45)], [.55, P.iris], [.9, shade(P.iris, -.45)], [1, shade(P.iris, -.7)]]) +
-    RG(`${id}_so`, [[0, sDD, .45], [1, sDD, 0]]) +
-    RG(`${id}_bl`, [[0, '#e8707a', .5], [1, '#e8707a', 0]]) +
-    LG(`${id}_ld`, [[0, '#2a1410', .55], [.55, '#2a1410', 0]]) +
-    `<clipPath id="${id}_ce"><path d="${almond}"/></clipPath>`;
-
-  const nw = P.neckW;
-  const neck = fill(`M${60 - nw} 74 L${60 - nw - .5} 101 Q60 109 ${60 + nw + .5} 101 L${60 + nw} 74 Z`, `url(#${id}_nk)`) +
-    ln(`M${60 - nw + 1.5} 88 C${57 - nw * .3} 96 56 100 56.5 104 M${60 + nw - 1.5} 88 C${63 + nw * .3} 96 64 100 63.5 104`, sDD, .6, .1);
-
-  const fp = facePath(P);
-  const face = MIR(ear) + fill(fp, `url(#${id}_sk)`) + `<path d="${fp}" fill="none" stroke="${sDD}" stroke-width=".4" opacity=".12"/>` +
-    extra + MIR(eye) + catchL + MIR(brow) + nose + mouth;
+  const glow = P.glow ? MIR(`<ellipse cx="${ex}" cy="${ey}" rx="${w + 3}" ry="${h + 2.5}" fill="url(#${id}_gw)"/>`) : '';
+  const brow = S(`M55.8 ${P.bY + P.bIn} Q50.5 ${P.bY - 1.8 + (P.bIn + P.bOut) * .3} 45 ${P.bY + .8 + P.bOut}`, P.brow, P.bw);
+  const ER = EARX[type];
+  const ear = O(`M${ER + .3} 56 C${ER - 3.4} 54.5 ${ER - 4.6} 58 ${ER - 3.9} 61.5 C${ER - 3.2} 65 ${ER - 1.6} 67 ${ER + .6} 66.5 Z`, s, .8) + S(`M${ER - .6} 58 C${ER - 2.6} 58 ${ER - 3} 61 ${ER - 2.2} 63.5`, shd, .6, .7);
+  const blush = P.blush ? MIR(`<ellipse cx="46.5" cy="69.6" rx="3.9" ry="1.9" fill="#ff7a8a" opacity="${P.blush * .6}"/>` + S('M45 70.4 l1.2 -1.6 M46.8 70.6 l1.2 -1.6 M48.6 70.4 l1.1 -1.5', '#e85a6a', .45, P.blush)) : '';
+  const nose = F('M60.7 67.6 L61.7 70.9 L59.8 71.3 Z', sh, .95) + S('M59.7 71.3 L60.7 71.4', shd, .55, .6);
+  const mouth = typeof P.mouth === 'function' ? P.mouth(c) : MOUTHS[P.mouth](c);
+  const nw = NECK[type];
+  const neck = O(`M${60 - nw} 72 L${60 - nw} 95.5 Q60 98.5 ${60 + nw} 95.5 L${60 + nw} 72 Z`, s, .9) +
+    F(`M${60 - nw + .45} 76 L${60 + nw - .45} 76 L${60 + nw - .45} 84 Q60 89 ${60 - nw + .45} 83 Z`, sh);
+  const defs = LG(`${id}_ir`, [[0, shade(P.eye, -.6)], [.45, P.eye], [1, shade(P.eye, .4)]]) +
+    LG(`${id}_ls`, [[0, INK, .35], [.38, INK, 0]]) +
+    RG(`${id}_gw`, [[0, P.eye, .45], [1, P.eye, 0]]) +
+    `<clipPath id="${id}_ec"><path d="${white}"/></clipPath>`;
+  const face = MIR(ear) + O(FACES[type], s, 1) + blush + MIR(eye) + hl + glow + MIR(brow) + nose + mouth;
   return { defs, neck, face, c, P };
 }
 
 /* ---------- 인물별 ---------- */
 function artRhea() {
-  const H = head('rh', { type: 'f', skin: '#ecc6a8', iris: '#6a2a1c', browC: '#3a1418', browT: 1.5, browIn: .15, browOut: -.1, eyeW: 5.4, eyeH: 3.15, lip: '#c45e60', lipW: 4.5, lipF: 1.12, blush: .25, lashes: true, liner: '#1e0c0e', mouthY: 79.8 });
-  const defs = H.defs + LG('rh_h', [[0, '#6e2a32'], [.45, '#4a1a20'], [1, '#260b10']]) +
-    LG('rh_c', [[0, '#3a2c32'], [1, '#141016']]) +
-    LG('rh_s', [[0, '#e04650'], [.6, '#b02a34'], [1, '#7a1820']]) +
-    LG('rh_m', [[0, '#f0dca8'], [.5, '#b89a5c'], [1, '#6e5530']], 0, 0, 1, 0);
-  return `<defs>${defs}</defs>
-    <g transform="rotate(-22 92 100)">
-      <rect x="89" y="46" width="6" height="48" rx="1" fill="#3a2a24"/>
-      ${ln('M89 50 l6 3 M89 56 l6 3 M89 62 l6 3 M89 68 l6 3 M89 74 l6 3 M89 80 l6 3 M89 86 l6 3', '#140c0a', .8, .8)}
-      <ellipse cx="92" cy="45" rx="4.2" ry="3.2" fill="url(#rh_m)"/>
-      <rect x="79" y="93" width="26" height="5" rx="2" fill="url(#rh_m)"/>
-      <circle cx="92" cy="95.5" r="2.4" fill="#c8323c" stroke="#6e5530" stroke-width=".6"/>
+  const H = aHead('rh', { type: 'f', skin: '#f8dfcf', eye: '#b02c3c', brow: '#4a1a22', bIn: .5, mouth: 'serious' });
+  const hb = '#6a1e2a', hs = '#4a1220', hh = '#b04a58';
+  return `<defs>${H.defs}${LG('rh_sw', [[0, '#f0dca8'], [1, '#8a6a30']], 0, 0, 1, 0)}</defs>
+    <g transform="rotate(-24 92 100)">
+      ${O('M89 44 L95 44 L95 94 L89 94 Z', '#3a2a24', .8)}
+      ${S('M89 50 l6 3 M89 57 l6 3 M89 64 l6 3 M89 71 l6 3 M89 78 l6 3 M89 85 l6 3', '#1a100c', .8, .8)}
+      ${O('M88 44 C88 39 96 39 96 44 Z', 'url(#rh_sw)', .8)}
+      ${O('M78 93 L106 93 L106 98 L78 98 Z', 'url(#rh_sw)', .8)}
+      <circle cx="92" cy="95.5" r="2.2" fill="#c8323c" stroke="${INK}" stroke-width=".6"/>
     </g>
-    ${fill('M36 58 C31 82 33 100 39 108 L81 108 C87 100 89 82 84 58 C84 44 74 36 60 36 C46 36 36 44 36 58 Z', 'url(#rh_h)')}
-    ${fill(bodyPath(), 'url(#rh_c)')}
-    ${fill('M53 110 L67 110 L64.5 160 L55.5 160 Z', '#d8d0c8')}
-    ${fill('M53 110 L60 110 L58 160 L55.5 160 Z', '#000', .15)}
-    ${ln('M53 110 L55.5 160 M67 110 L64.5 160', '#4a3a42', 1, .9)}
-    ${ln('M24 128 C26 140 25 150 24 160 M96 128 C94 140 95 150 96 160 M38 122 C40 136 40 148 38 160 M82 122 C80 136 80 148 82 160', '#08060a', 1, .55)}
-    ${ln('M12 126 C18 116 30 111 42 110 M108 126 C102 116 90 111 78 110', '#6a5a62', 1.2, .5)}
-    <circle cx="50" cy="132" r="1.2" fill="url(#rh_m)"/><circle cx="50" cy="146" r="1.2" fill="url(#rh_m)"/>
+    ${O('M38 50 C34 66 35 84 38 98 L46 92 L50 99 L60 94 L70 99 L74 92 L82 98 C85 84 86 66 82 50 C80 36 71 29 60 29 C49 29 40 36 38 50 Z', hs)}
+    ${O(bodyA(), '#2c222a')}${F(bodyShade(), '#1a1218')}
+    ${O('M54 104 L66 104 L64 160 L56 160 Z', '#ece6e0', .8)}${F('M60 104 L66 104 L64 160 L60 160 Z', '#c8c0ba')}
+    ${S('M26 128 C28 140 27 150 26 160 M40 120 C42 134 42 148 40 160', '#0e0a0e', .9, .7)}
+    <circle cx="50" cy="132" r="1.3" fill="#d9b46c" stroke="${INK}" stroke-width=".4"/><circle cx="50" cy="146" r="1.3" fill="#d9b46c" stroke="${INK}" stroke-width=".4"/>
     ${H.neck}
-    ${fill('M41 95 C50 103 70 103 79 95 C82 99 83 104 82 109 C68 119 52 119 38 109 C37 104 38 99 41 95 Z', 'url(#rh_s)')}
-    ${ln('M42 101 C52 108 68 108 78 101 M40 106 C52 113 68 113 80 106', '#5e1018', .8, .6)}
-    ${ln('M44 98 C52 104 66 104 74 99', '#ff9a9a', .7, .35)}
-    ${fill('M66 108 C70 120 74 132 80 146 L77 147 L75 145 L73 148 L71 145 L68 147 C66 134 63 122 61 111 Z', 'url(#rh_s)')}
-    ${ln('M65 112 C67 124 70 134 74 144', '#5e1018', .7, .5)}
+    ${O('M46 92 C52 98 68 98 74 92 C77 95 78 100 77 104 C68 110 52 110 43 104 C42 100 43 95 46 92 Z', '#d0323e')}
+    ${F('M60 98.5 C66 98.3 71 96 74 92 C77 95 78 100 77 104 C72 107 66 108.5 60 108.8 Z', '#a8222e')}
+    ${S('M45 99 C52 104 68 104 76 99', '#ff8a90', .7, .6)}
+    ${O('M66 104 C69 116 72 128 77 142 L73 143 L71 140 L69 144 L67 141 L64 142 C63 128 62 116 60 106 Z', '#c22c38')}
+    ${S('M65 110 C67 122 69 132 72 140', '#8a1a24', .7, .7)}
     ${H.face}
-    ${fill('M43.5 52.5 C49.5 53 56 50.5 60 45 C62.5 46.5 64.5 50 64 54.5 C68 53 71 50 72 46 C74 48 76 50 77 52.5 C70 57 50 57.5 43.5 52.5 Z', '#3a1410', .2)}
-    ${fill('M38.5 58 C36 70 37 82 41.5 92 C42 84 42.5 72 43.5 60 Z', 'url(#rh_h)')}
-    ${fill('M81.5 58 C84 70 83.5 82 79 92 C78.5 84 77.5 72 76.5 60 Z', 'url(#rh_h)')}
-    ${fill('M38 66 C34 42 47 31 61 31 C76 31 87 41 83 64 C81 55 78 49 72 46 C71 50 68 53 64 54.5 C64.5 50 62.5 46.5 60 45 C56 50.5 49.5 53 43.5 52.5 C40.5 56 38.8 60 38 66 Z', 'url(#rh_h)')}
-    ${ln('M60 33 C54 38 50 45 45 51 M62 33 C60 38 61 42 60 45 M66 33 C72 38 74 42 72 46 M70 34 C78 38 82 46 82 58 M48 36 C42 42 40 50 39 60 M40 62 C39 72 40 80 41.5 88 M80 62 C81 72 80.5 80 79.5 88', '#8a3a44', .6, .55)}
-    ${ln('M56 36 C52 42 49 47 46 51 M74 37 C79 43 81 50 81 56 M58 40 C55 45 52 49 48 52', '#14050a', .6, .5)}
-    ${ln('M48 38 C54 34 64 34 70 37', '#c06a76', 1.4, .35)}`;
+    ${F('M43.5 52.5 C49 51.5 54 48.5 58 44.5 C58.5 47 58 50 56 54 C61 52.5 64.5 49 66 44.5 C69 46.5 71 50 71.5 55 C74 52 75.5 48 75 43.5 C77.5 46 79 49.5 79.6 54 C75 57.5 69 58 64 57 C58 58 50 57.5 43.5 52.5 Z', H.c.sh)}
+    ${O('M39.5 54 C37.5 64 38 76 41.5 88 L43.5 80 L44.8 86 C45.2 76 44.8 64 43.8 55 Z', hb, .8)}
+    ${O('M80.5 54 C82.5 64 82 76 78.5 88 L76.5 80 L75.2 86 C74.8 76 75.2 64 76.2 55 Z', hb, .8)}
+    ${O('M39 58 C37 42 46 30 60 29.5 C74 29 83 38 81.5 56 C80 50 78 46 75 43.5 C75.5 48 74 52 71.5 55 C71 50 69 46.5 66 44.5 C64.5 49 61 52.5 56 54 C58 50 58.5 47 58 44.5 C54 48.5 49 51.5 43.5 52.5 C41.5 54 40 56 39 58 Z', hb, 1)}
+    ${F('M58 44.5 C54 48.5 49 51.5 43.5 52.5 C41.5 54 40 56 39 58 C38.6 52 40 46 43 41 C48 44 53 45 58 44.5 Z', hs)}
+    ${S('M46 37.5 C51 34 58 33 64 33.6 M68 34.5 C72 35.5 75 37.5 77 40', hh, 1.6, .9)}
+    ${S('M60 31 C57 36 55 41 52 46 M66 31.5 C68 36 70 40 70.5 44', hs, .6, .8)}`;
 }
 
 function artDoyun() {
-  const H = head('dy', { type: 'm', hw: 21.8, jaw: 13.5, chin: 90.5, skin: '#d9ae8e', iris: '#3e3028', eyeW: 5, eyeH: 2.75, tilt: .2, browC: '#2e2826', browT: 2.1, browIn: .25, browY: 56.6, lip: '#b07462', lipW: 5.2, lipF: .8, contour: 1, neckW: 10.5 });
-  const defs = H.defs +
-    `<pattern id="dy_st" width="1.3" height="1.3" patternUnits="userSpaceOnUse"><circle cx=".4" cy=".4" r=".28" fill="#2a2220"/><circle cx="1" cy="1" r=".22" fill="#2a2220"/></pattern>` +
-    LG('dy_a', [[0, '#6a7a8a'], [.35, '#46566a'], [1, '#222c36']]) +
-    RG('dy_p', [[0, '#b0c0d0'], [.55, '#5a6c7e'], [1, '#26303c']], .4, .3, .7) +
-    LG('dy_sh', [[0, '#76848f'], [1, '#2e3842']], 0, 0, 1, 0) +
-    LG('dy_h', [[0, '#7c7c82'], [1, '#3a3a40']]);
-  return `<defs>${defs}</defs>
-    ${fill(bodyPath(6), 'url(#dy_a)')}
-    ${fill('M38 112 C46 108 74 108 82 112 L80 160 L40 160 Z', '#405062')}
-    ${ln('M60 110 L60 160', '#9aaabb', 1, .5)}${ln('M40 128 C52 124 68 124 80 128 M40 144 C52 140 68 140 80 144', '#1a222c', 1, .6)}
-    ${ln('M39 112 C47 108.5 73 108.5 81 112', '#a8b8c8', .8, .6)}
-    ${fill('M44 112 L50 112 L48 160 L42 160 Z', '#5a4030')}${fill('M76 112 L70 112 L72 160 L78 160 Z', '#5a4030')}
+  const H = aHead('dy', { type: 'm', skin: '#f0cdb2', eye: '#4f6478', brow: '#4a4c54', bw: 2.2, bIn: 1, bOut: -.2, mouth: 'serious' });
+  const hb = '#8a8c96', hs = '#5c5e68', hh = '#d0d2da';
+  return `<defs>${H.defs}${LG('dy_m', [[0, '#9aaabb'], [1, '#4a5a6c']])}</defs>
+    ${O(bodyA(6), '#4a5a6c')}${F(bodyShade(6), '#36424f')}
+    ${O('M40 108 C48 104 72 104 80 108 L78 160 L42 160 Z', '#5a6c80', .8)}
+    ${S('M60 106 L60 160', '#a8b8c8', 1, .7)}${S('M42 126 C52 122 68 122 78 126 M42 142 C52 138 68 138 78 142', '#26303a', .9, .8)}
+    ${O('M45 108 L50 108 L48 160 L43 160 Z', '#6a4a34', .7)}${O('M75 108 L70 108 L72 160 L77 160 Z', '#6a4a34', .7)}
     ${H.neck}
-    ${fill('M46 96 C52 104 68 104 74 96 L79 104 C68 113 52 113 41 104 Z', 'url(#dy_p)')}
-    ${ln('M43 104 C52 110 68 110 77 104', '#1e2630', .8, .6)}
-    <circle cx="46" cy="104" r=".9" fill="#c8d4e0"/><circle cx="74" cy="104" r=".9" fill="#c8d4e0"/>
+    ${O('M48 92 C53 99 67 99 72 92 L77 101 C68 109 52 109 43 101 Z', 'url(#dy_m)')}
+    <circle cx="47" cy="101" r=".9" fill="#e0e8f0" stroke="${INK}" stroke-width=".3"/><circle cx="73" cy="101" r=".9" fill="#e0e8f0" stroke="${INK}" stroke-width=".3"/>
     ${H.face}
-    ${fill('M41 70 C42 84 52 92.5 60 92.5 C68 92.5 78 84 79 70 C76 80 70 84 64 82.2 C62 80.8 58 80.8 56 82.2 C50 84 44 80 41 70 Z', 'url(#dy_st)', .12)}
-    ${fill('M41 70 C42 84 52 92.5 60 92.5 C68 92.5 78 84 79 70 C76 80 70 84 64 82.2 C62 80.8 58 80.8 56 82.2 C50 84 44 80 41 70 Z', '#3a2e2a', .03)}
-    ${fill('M53.5 77.3 Q60 75.3 66.5 77.3 L66 78.3 Q60 77 54 78.3 Z', 'url(#dy_st)', .12)}
-    ${ln('M70.6 50.5 L72 58.8 M73 66.6 L73.9 71.5', H.c.s, 1.7, 1)}
-    ${ln('M70.6 50.5 L72 58.8 M73 66.6 L73.9 71.5', '#b8705e', .6, .7)}
-    ${ln('M71.1 50.6 L72.5 58.6 M73.5 66.8 L74.3 71', '#f4cdb5', .4, .7)}
-    ${fill('M38.6 56 L39.4 67 L41 66 L41.2 52 Z', '#4a4a50')}${fill('M81.4 56 L80.6 67 L79 66 L78.8 52 Z', '#4a4a50')}
-    ${fill('M38.5 60 C36.5 38 48 32.5 60 32.5 C73 32.5 84 38 81.5 60 C80.5 52 78 47 73 44.5 C66 42.5 54 42.5 47 44.5 C42 47 39.5 52 38.5 60 Z', 'url(#dy_h)')}
-    ${ln('M44 40 l1 3 M48 37 l.8 3 M52 35.5 l.6 3 M56 34.5 l.4 3 M60 34.2 l0 3 M64 34.5 l-.4 3 M68 35.5 l-.6 3 M72 37 l-.8 3 M76 40 l-1 3 M42 46 l1.4 2 M78 46 l-1.4 2', '#a0a0a6', .5, .6)}
-    ${ln('M47 44.4 C54 42.6 66 42.6 73 44.4', '#26262a', .7, .6)}
-    ${fill('M8 120 C10 108 24 102 40 106 C42 112 40 120 34 124 C24 127 14 126 8 120 Z', 'url(#dy_p)')}
-    ${fill('M112 120 C110 108 96 102 80 106 C78 112 80 120 86 124 C96 127 106 126 112 120 Z', 'url(#dy_p)')}
-    ${ln('M10 116 C18 110 30 108 39 110 M110 116 C102 110 90 108 81 110', '#1e2630', .8, .6)}
-    <circle cx="30" cy="114" r=".9" fill="#d0dce8"/><circle cx="20" cy="117" r=".9" fill="#d0dce8"/><circle cx="90" cy="114" r=".9" fill="#d0dce8"/><circle cx="100" cy="117" r=".9" fill="#d0dce8"/>
-    <path d="M0 116 L28 106 L34 160 L2 160 Z" fill="url(#dy_sh)" stroke="#9aa8b6" stroke-width="2"/>
-    ${ln('M6 124 L14 130 M20 140 L26 136 M8 148 L16 146', '#c8d4e0', .6, .55)}
-    <circle cx="17" cy="134" r="5" fill="#8a98a6" stroke="#3a4450" stroke-width=".8"/><circle cx="16" cy="133" r="1.6" fill="#d0dce8" opacity=".7"/>`;
+    ${S('M71.6 52.2 L73.8 58.2 M73.9 65 L75.1 68.6', '#c0605a', 1.1, .9)}
+    ${F('M42 52 L44 46 L48 50 L50 42.5 L54 47 L56.5 41 L60 46 L63.5 41 L66 47 L70 42.5 L72 50 L76 46 L78 52 C72 55 48 55 42 52 Z', H.c.sh)}
+    ${O('M38.5 58 C36 40 44 28.5 60 28 C76 27.5 84.5 40 81.5 58 L79.5 51 L77.5 54 L76 46 L72 50 L70 42.5 L66 47 L63.5 41 L60 46 L56.5 41 L54 47 L50 42.5 L48 50 L44 46 L42.5 54 L40.5 51 Z', hb, 1)}
+    ${F('M70 42.5 L72 50 L76 46 L77.5 54 L79.5 51 L81.5 58 C83 48 81 40 76 34 C74 38 72 40 70 42.5 Z', hs)}
+    ${S('M47 36 C52 32.5 60 31.8 67 33', hh, 1.5, .9)}
+    ${O('M8 118 C10 106 24 99 40 103 C42 110 40 118 34 122 C24 125 14 124 8 118 Z', 'url(#dy_m)')}
+    ${O('M112 118 C110 106 96 99 80 103 C78 110 80 118 86 122 C96 125 106 124 112 118 Z', 'url(#dy_m)')}
+    ${S('M11 113 C19 107 31 105 39 107 M109 113 C101 107 89 105 81 107', '#26303a', .8, .7)}
+    ${O('M0 114 L28 104 L34 160 L2 160 Z', '#6a7884', 1.4)}${F('M17 108 L28 104 L34 160 L20 160 Z', '#55636e')}
+    <circle cx="17" cy="132" r="5" fill="#9aa8b6" stroke="${INK}" stroke-width=".8"/><circle cx="15.8" cy="130.8" r="1.5" fill="#fff" opacity=".6"/>`;
 }
 
 function artSerin() {
-  const H = head('se', { type: 'c', top: 35.5, skin: '#f3dccb', iris: '#ff8a24', eyeY: 64, eyeW: 5.5, eyeH: 3.45, tilt: .2, browC: '#c4b8b0', browT: 1.1, browIn: -.7, browOut: .4, browY: 57.5, lip: '#d08880', lipW: 3.9, lipF: .85, mouthY: 80, blush: .55, lashes: true, liner: '#3a2a28', neckW: 7.5 });
-  const defs = H.defs + LG('se_h', [[0, '#ffffff'], [.6, '#e8e2dc'], [1, '#b8aea8']]) +
-    LG('se_c', [[0, '#f2ede8'], [1, '#bcb4ac']]) +
-    RG('se_g', [[0, '#fff4c0'], [.3, '#ffb347'], [.65, '#ff6a1a', .55], [1, '#ff6a1a', 0]]) +
-    RG('se_gl', [[0, '#ffb347', .7], [1, '#ff6a1a', 0]]) +
-    LG('se_f', [[0, '#fff6c8'], [.5, '#ffb030'], [1, '#ff5a10']]);
-  return `<defs>${defs}</defs>
-    ${fill('M33.5 58 C28 92 32 118 28 134 L36 128 L42 134 L50 128 L60 132 L70 128 L78 134 L84 128 L92 134 C88 118 92 92 86.5 58 C86.5 42 75 34.5 60 34.5 C45 34.5 33.5 42 33.5 58 Z', 'url(#se_h)')}
-    ${ln('M38 70 C35 92 36 112 34 128 M82 70 C85 92 84 112 86 128', '#a89e98', .6, .5)}
-    ${fill(bodyPath(2), 'url(#se_c)')}
-    ${fill('M48 100 C52 106 68 106 72 100 L75 160 L45 160 Z', '#3a3236')}
-    ${ln('M45 160 L48 104 M75 160 L72 104', '#9a928c', 1.2, .8)}
-    ${ln('M20 130 C22 142 21 152 20 160 M100 130 C98 142 99 152 100 160 M34 118 C36 132 36 146 34 160', '#8a827c', .9, .5)}
-    ${fill('M30 112 C40 102 80 102 90 112 C80 107 40 107 30 112 Z', '#d0c8c0')}
+  const H = aHead('se', { type: 'c', skin: '#fdeadf', eye: '#ff8418', glow: true, brow: '#d4ccc8', bw: 1.1, bIn: -.9, bOut: .3, bY: 54.5, mouth: 'soft', blush: .6 });
+  const hb = '#f6f2ee', hs = '#cfc8d2', hh = '#ffffff';
+  return `<defs>${H.defs}${RG('se_g', [[0, '#fff4c0'], [.3, '#ffb347'], [.65, '#ff6a1a', .5], [1, '#ff6a1a', 0]])}${LG('se_f', [[0, '#fff6c8'], [.5, '#ffb030'], [1, '#ff5a10']])}</defs>
+    ${O('M37 52 C30 80 32 110 30 140 L40 134 L46 141 L54 134 L60 140 L66 134 L74 141 L80 134 L90 140 C88 110 90 80 83 52 C81 37 71 30 60 30 C49 30 39 37 37 52 Z', hs)}
+    ${O(bodyA(3), '#efebe7')}${F(bodyShade(3), '#cdc6c0')}
+    ${O('M52 100 C55 104 65 104 68 100 L71 160 L49 160 Z', '#2e282c', .8)}
+    ${S('M24 130 C26 142 25 152 24 160 M38 118 C40 132 40 146 38 160', '#a8a09a', .9, .8)}
     ${H.neck}
-    ${fill('M50 94 C54 100 66 100 70 94 L72 104 C66 109 54 109 48 104 Z', '#2c2629')}
-    ${ln('M49 98 C54 103 66 103 71 98 M49 101 C54 106 66 106 71 101', '#4a4246', .6, .7)}
+    ${O('M52.5 90 C55 96 65 96 67.5 90 L69 100 C65 104 55 104 51 100 Z', '#2e282c', .8)}
+    ${S('M52 94 C55 98.5 65 98.5 68 94 M51.6 97 C55 101.5 65 101.5 68.4 97', '#4a4246', .6, .9)}
     ${H.face}
-    ${MIR('<ellipse cx="51" cy="64" rx="7" ry="5" fill="url(#se_gl)" opacity=".45"/>')}
-    ${fill('M45 53 L47 60 L50 51.5 L54 57 L57 50 L60 55 L63 50 L66 57 L70 51.5 L73 60 L75 53 C72 58.5 48 58.5 45 53 Z', '#5a4038', .14)}
-    ${fill('M39.5 62 C37 76 38 88 42 98 L43.5 86 L44.5 64 Z', 'url(#se_h)')}${fill('M80.5 62 C83 76 82 88 78 98 L76.5 86 L75.5 64 Z', 'url(#se_h)')}
-    ${fill('M39 70 C33.5 42 46.5 34 60 34 C73.5 34 86.5 42 81 70 C80 62 78 57 75 53 L73 60 L70 51.5 L66 57 L63 50 L60 55 L57 50 L54 57 L50 51.5 L47 60 L45 53 C42 57 40 62 39 70 Z', 'url(#se_h)')}
-    ${ln('M60 38 C57 42 55 46 54 54 M60 38 C63 42 65 46 66 54 M52 39 C48 44 47 50 47 58 M68 39 C72 44 73 50 73 58 M44 44 C41 50 40 58 40 66 M76 44 C79 50 80 58 80 66', '#a89e98', .5, .55)}
-    ${ln('M48 40 C54 37.5 66 37.5 72 40', '#fff', 1.3, .7)}
+    ${F('M44.5 55 L47.5 47 L50.5 54.5 L53.5 46 L57 54 L60 46.5 L63 54 L66.5 46 L69.5 54.5 L72.5 47 L75.5 55 C70 58 50 58 44.5 55 Z', H.c.sh)}
+    ${O('M39.5 56 C37 70 37.5 86 40.5 100 L42.5 92 L44 98 C44.5 84 44.5 68 43.5 57 Z', hb, .8)}
+    ${O('M80.5 56 C83 70 82.5 86 79.5 100 L77.5 92 L76 98 C75.5 84 75.5 68 76.5 57 Z', hb, .8)}
+    ${O('M39 60 C37 42 46 30.5 60 30.5 C74 30.5 83 42 81 60 C80 55 78.5 51 76.5 48 L75.5 55 L72.5 47 L69.5 54.5 L66.5 46 L63 54 L60 46.5 L57 54 L53.5 46 L50.5 54.5 L47.5 47 L44.5 55 L43.5 48 C41.5 51 40 55 39 60 Z', hb, 1)}
+    ${F('M72.5 47 L75.5 55 L76.5 48 C78.5 51 80 55 81 60 C82 50 80 42 75 36 C74 40 73.5 44 72.5 47 Z', hs)}
+    ${S('M47 37 C52 33.8 58 33 64 33.6 M68 34.6 C71 35.6 73.5 37 75.5 39', hh, 1.6)}
+    ${S('M48 39 C52 36.5 58 35.8 63 36.2', '#e6e0ea', .6, .9)}
     <circle cx="40" cy="134" r="20" fill="url(#se_g)"/>
-    ${fill('M40 141 C34.5 135 37.5 128 41 123 C41 128.5 44 130 45 126.5 C47.5 132 46.5 138 40 141 Z', 'url(#se_f)')}
-    ${fill('M40.5 139.5 C38 136 39.5 132 41.5 129.5 C42 133 43.5 133.5 44 132 C44.8 135 43.8 138 40.5 139.5 Z', '#fffbe0')}
-    ${fill('M22 160 C23 152 27 147 33 146.5 L40 160 Z', 'url(#se_c)')}
-    ${fill('M28 149.5 C30 143.5 36 141.2 42 141.2 C48 141.2 52 143.6 53.4 147.4 C50.5 150.6 44 152 38 152 C34 152 30 151.6 28 149.5 Z', H.c.s)}
-    ${ln('M44 141.6 C47.5 142 50.5 143.5 52 146 M41 145.5 C45 145.6 48.5 146.6 51.5 148.2 M33 147 C37 146 41 146.5 44 148', H.c.sDD, .5, .5)}
-    ${ln('M30 147 C36 142.8 46 142.2 51 144.5', '#ffd27a', .8, .6)}`;
+    ${O('M40 141 C34.5 135 37.5 128 41 123 C41 128.5 44 130 45 126.5 C47.5 132 46.5 138 40 141 Z', 'url(#se_f)', .6)}
+    ${F('M40.5 139.5 C38 136 39.5 132 41.5 129.5 C42 133 43.5 133.5 44 132 C44.8 135 43.8 138 40.5 139.5 Z', '#fffbe0')}
+    ${O('M22 160 C23 152 27 147 33 146.5 L40 160 Z', '#efebe7', .8)}
+    ${O('M28 149.5 C30 143.5 36 141.2 42 141.2 C48 141.2 52 143.6 53.4 147.4 C50.5 150.6 44 152 38 152 C34 152 30 151.6 28 149.5 Z', H.c.s, .8)}
+    ${S('M42 145.6 C45.5 145.8 48.6 146.8 51.5 148.4 M34 147.4 C37 146.4 40 146.6 43 148', H.c.shd, .5, .7)}`;
 }
 
 function artKito() {
-  const H = head('ki', { type: 'm', hw: 20.6, jaw: 11.8, chin: 89.5, skin: '#ebc8a8', iris: '#2f7a72', eyeW: 5.1, eyeH: 2.7, tilt: .2, browC: '#1e2222', browT: 1.7, browIn: .2, browOut: -.2, browY: 56,
-    mouth: c => fill('M54.8 79.4 C56.6 78.4 58.5 78.1 60 78.6 C61.8 78 64.2 77.6 66.3 76.9 C62.5 79.6 57.7 80.2 54.8 79.4 Z', '#a66a5c') +
-      fill('M54.8 79.4 C57.7 80.2 62.5 79.7 66.3 76.9 C64.8 81.3 57.7 82.3 54.8 79.4 Z', '#bd7a6a') +
-      ln('M54.5 79.4 C57.7 80.3 62.5 79.8 66.6 76.7', '#5a2a24', .8, .9) +
-      `<ellipse cx="61" cy="80.9" rx="1.7" ry=".5" fill="#fff" opacity=".3"/>` });
-  const defs = H.defs + LG('ki_c', [[0, '#eae6de'], [1, '#a8a49a']]) +
-    LG('ki_hat', [[0, '#3a3a42'], [.6, '#1e1e24'], [1, '#121216']], 0, 0, 1, 0) +
-    RG('ki_br', [[0, '#2a2a30'], [.8, '#18181c'], [1, '#0e0e10']]) +
-    LG('ki_w', [[0, '#8a5a3a'], [1, '#4a2c1a']]) +
-    LG('ki_g', [[0, '#7a7a84'], [.5, '#3a3a42'], [1, '#1e1e24']]);
-  return `<defs>${defs}</defs>
-    ${fill('M41 62 C40 72 42 80 46 84 L74 84 C78 80 80 72 79 62 Z', '#1a2222')}
-    ${fill(bodyPath(), 'url(#ki_c)')}
-    ${fill('M50 100 L60 132 L70 100 Z', '#26262a')}
-    ${fill('M58 104 L62 104 L63.4 127 L60 132 L56.6 127 Z', '#3f8f8a')}${ln('M58.5 106 L60 108 L61.5 106', '#2a6a66', .6, .8)}
-    ${fill('M46 101 L58 125 L50 129 L38 108 Z', '#cdc9bf')}${fill('M74 101 L62 125 L70 129 L82 108 Z', '#cdc9bf')}
-    ${ln('M46 101 L58 125 M74 101 L62 125', '#8a867c', .8, .8)}
-    ${ln('M24 128 C26 140 25 150 24 160 M96 128 C94 140 95 150 96 160 M40 130 C42 140 41 150 40 160', '#8a867c', .9, .55)}
+  const H = aHead('ki', { type: 'm', skin: '#f6d8c2', eye: '#22968a', eh: 4.1, brow: '#1e2226', bw: 1.7, bIn: -.3, bOut: .4, mouth: 'smirk' });
+  const hb = '#24282c', hs = '#141618';
+  return `<defs>${H.defs}${LG('ki_w', [[0, '#9a6a44'], [1, '#5a3a22']])}${LG('ki_g', [[0, '#8a8a94'], [1, '#2e2e36']])}</defs>
+    ${O('M42 62 C41 72 43 80 47 84 L73 84 C77 80 79 72 78 62 Z', hb, .8)}
+    ${O(bodyA(), '#ece8e0')}${F(bodyShade(), '#c4c0b6')}
+    ${O('M52 98 L60 128 L68 98 Z', '#26262c', .8)}
+    ${O('M58.2 101 L61.8 101 L63 124 L60 128 L57 124 Z', '#2aa89a', .7)}
+    ${O('M47 99 L58 123 L51 127 L39 105 Z', '#dcd8cf', .8)}${O('M73 99 L62 123 L69 127 L81 105 Z', '#d0ccc2', .8)}
+    ${S('M26 128 C28 140 27 150 26 160 M40 128 C42 140 41 150 40 160', '#9a968c', .9, .8)}
     ${H.neck}
     ${H.face}
-    ${fill('M39 50 C38 58 39 64 40.8 69 L42.6 60 L44.5 52 Z', '#1e2626')}${fill('M81 50 C82 58 81 64 79.2 69 L77.4 60 L75.5 52 Z', '#1e2626')}
-    ${fill('M40 50 C48 56 72 56 80 50 L80.5 55 C70 60 50 60 39.5 55 Z', '#1a0e0a', .3)}
-    ${fill('M41 49 C40 30 49 21 60 21 C71 21 80 30 79 49 Z', 'url(#ki_hat)')}
-    ${ln('M60 23 C58 30 58 38 60 44', '#050506', 1, .6)}${ln('M50 26 C47 32 46 38 46 44', '#5a5a64', .8, .5)}
-    ${fill('M41 42.5 C50 44.5 70 44.5 79 42.5 L79.3 47.5 C70 49.5 50 49.5 40.7 47.5 Z', '#3f8f8a')}
-    ${ln('M41 43.3 C50 45.3 70 45.3 79 43.3', '#8ad0ca', .6, .6)}
-    <ellipse cx="60" cy="48.5" rx="38" ry="7.5" fill="url(#ki_br)"/>
-    ${ln('M23 47 C36 42.5 84 42.5 97 47', '#4a4a54', .8, .7)}
+    ${O('M39.5 50 C38.5 60 39.5 70 42 76 L43.5 68 L45 72 L45.5 58 L48 54 L46 50 Z', hb, .8)}
+    ${O('M80.5 50 C81.5 60 80.5 70 78 76 L76.5 68 L75 72 L74.5 58 L72 54 L74 50 Z', hb, .8)}
+    ${O('M43 48 L46.5 56 L49.5 50.5 L53 57.5 L56.5 51 L60 56 L63.5 50.5 L67 57 L70.5 50.5 L73.5 56 L77 48 Z', hb, .8)}
+    ${F('M44 56.5 C52 59.5 68 59.5 76 56.5 L76.5 53 C68 56 52 56 43.5 53 Z', H.c.sh, .8)}
+    ${O('M42 47 C41 30 49 21 60 21 C71 21 79 30 78 47 Z', '#22222a', 1)}
+    ${F('M66 22 C73 25 78 33 78 47 L70 47 C71 36 70 28 66 22 Z', '#16161c')}
+    ${S('M60 23 C58.5 30 58.5 38 60 44', '#050506', .9, .7)}${S('M49 27 C47 32 46 38 46 43', '#5a5a66', 1, .7)}
+    ${O('M42 41.5 C50 43.5 70 43.5 78 41.5 L78.3 46.5 C70 48.5 50 48.5 41.7 46.5 Z', '#2aa89a', .8)}
+    ${O('M23 47.5 C23 42.5 97 42.5 97 47.5 C97 52 23 52 23 47.5 Z', '#1c1c22', 1)}
+    ${S('M26 46 C40 43.6 80 43.6 94 46', '#4a4a56', .9, .9)}
     <g transform="rotate(-15 96 132)">
-      <rect x="78" y="125" width="34" height="6.5" rx="1.5" fill="url(#ki_g)"/>
-      <rect x="110" y="123.6" width="1.6" height="2" fill="#2a2a30"/>
-      <rect x="82" y="123.8" width="10" height="9" rx="2.2" fill="#4a4a54" stroke="#1e1e24" stroke-width=".5"/>
-      ${ln('M84.5 124.6 L84.5 132 M87 124.6 L87 132 M89.5 124.6 L89.5 132', '#1e1e24', .5, .8)}
-      <path d="M83 131 C82 136 82 143 85 148 L92 147 C90 142 90 136 91 131 Z" fill="url(#ki_w)"/>
-      ${ln('M85 135 L89 134 M85 139 L89 138 M85.5 143 L89.5 142', '#2a180c', .5, .6)}
-      <path d="M92 131.5 C95 132 96 135 94 137" stroke="#2a2a30" stroke-width="1" fill="none"/>
+      ${O('M78 125 L112 125 L112 131.5 L78 131.5 Z', 'url(#ki_g)', .8)}
+      ${O('M82 123.8 L92 123.8 L92 132.8 L82 132.8 Z', '#4a4a54', .7)}
+      ${S('M85 124.6 L85 132 M88 124.6 L88 132', '#1e1e24', .5, .8)}
+      ${O('M83 131 C82 136 82 143 85 148 L92 147 C90 142 90 136 91 131 Z', 'url(#ki_w)', .8)}
+      ${S('M92 131.5 C95 132 96 135 94 137', INK, 1)}
     </g>`;
 }
 
 function artRat() {
-  const H = head('ra', { type: 'm', hw: 20.5, jaw: 13, chin: 89, top: 35, skin: '#c9a48c', iris: '#9a2a1c', eyeW: 4.3, eyeH: 2.1, tilt: -.6, browC: '#2a1a16', browT: 2.1, browIn: 2.2, browOut: -.6, contour: .6,
-    mouth: c => fill('M53.5 78.5 C57 77.4 63 77.4 66.5 78.2 C64 81.6 56 81.8 53.5 78.5 Z', '#2a1010') +
-      fill('M57.4 77.9 L59.8 77.7 L59.7 82.6 C58.6 82.9 57.8 82.6 57.5 82 Z', '#e8dcb8') +
-      fill('M60.2 77.7 L62.6 77.9 L62.5 82 C62.2 82.6 61.4 82.9 60.3 82.6 Z', '#d8caa0') +
-      ln('M57.6 79.8 L59.6 79.7 M60.4 79.7 L62.4 79.8', '#a89868', .3, .6) +
-      ln('M53.2 78.4 C56.5 76.4 63.5 76.3 66.8 78', '#7a4a42', 1.3, .95) +
-      ln('M55 81 C58 83.5 62 83.6 65.4 80.6', '#9a6a5e', 1, .6) +
-      ln('M53.6 74 C52 75.8 52.2 77.6 53.2 78.6', c.sDD, .5, .5) });
-  const defs = H.defs + LG('ra_h', [[0, '#4a3838'], [1, '#241a1a']]) + RG('ra_e', [[0, '#b07070'], [1, '#5a3030']]) +
-    LG('ra_j', [[0, '#4a3a36'], [1, '#221a18']]);
-  return `<defs>${defs}</defs>
-    <circle cx="37" cy="33" r="11" fill="url(#ra_h)"/><circle cx="37" cy="33.5" r="6" fill="url(#ra_e)"/>
-    <circle cx="83" cy="33" r="11" fill="url(#ra_h)"/><circle cx="83" cy="33.5" r="6" fill="url(#ra_e)"/>
-    ${ln('M28 30 l-2 -1.5 M30 25 l-1.5 -2 M44 25 l1.5 -2 M92 30 l2 -1.5 M90 25 l1.5 -2 M76 25 l-1.5 -2', '#5a4646', .6, .7)}
-    ${fill('M30 72 C26 40 42 28 60 28 C78 28 94 40 90 72 L88 104 L32 104 Z', 'url(#ra_h)')}
-    ${fill(bodyPath(), 'url(#ra_j)')}
-    ${fill('M50 100 L70 100 L66 160 L54 160 Z', '#6a5a48')}
-    ${ln('M54 112 L66 116 M55 124 L65 121', '#4a3e30', .7, .6)}
-    <rect x="18" y="134" width="12" height="10" fill="#5a4a3e" transform="rotate(-8 24 139)"/>
-    ${ln('M18 134 l1 1 M21 133.6 l1 1 M24 133.2 l1 1 M27 132.8 l1 1 M19.5 144.6 l1 1 M22.5 144.2 l1 1 M25.5 143.8 l1 1', '#c8b8a0', .4, .8)}
-    ${ln('M88 150 l3 -3 l2 3 l3 -3 l2 3 M30 112 l2 3 l2 -2 l2 3', '#120c0a', .8, .8)}
-    ${ln('M14 128 C20 118 32 112 44 110 M106 128 C100 118 88 112 76 110', '#6a5656', 1, .5)}
+  const H = aHead('ra', { type: 'm', skin: '#ecc9ae', eye: '#d42a2a', eh: 3.5, brow: '#2a1a1a', bw: 2, bIn: 1.8, bOut: -.6, bY: 53.5,
+    mouth: c => O('M55 76.4 C57.5 77.6 62.5 77.6 65.6 76 C64.5 80.5 56.5 80.8 55 76.4 Z', '#4a1418', .8) +
+      O('M57.8 77.1 L59.9 77.3 L59.8 80.4 L57.9 80.2 Z', '#fffaf0', .5) + O('M60.1 77.3 L62.2 77.1 L62.1 80.2 L60.2 80.4 Z', '#fffaf0', .5) });
+  const hd = '#5c4c4a', hds = '#3e3230';
+  return `<defs>${H.defs}</defs>
+    <circle cx="37" cy="31" r="10.5" fill="${hd}" stroke="${INK}" stroke-width=".9"/><circle cx="37" cy="31" r="5.5" fill="#e8a0a8" stroke="${INK}" stroke-width=".6"/>
+    <circle cx="83" cy="31" r="10.5" fill="${hd}" stroke="${INK}" stroke-width=".9"/><circle cx="83" cy="31" r="5.5" fill="#e8a0a8" stroke="${INK}" stroke-width=".6"/>
+    ${O('M30 70 C27 40 42 26 60 26 C78 26 93 40 90 70 L88 100 L32 100 Z', hd)}
+    ${O(bodyA(), '#4e3e3a')}${F(bodyShade(), '#362a28')}
+    ${O('M52 100 L68 100 L66 160 L54 160 Z', '#7a6a56', .8)}
+    ${O('M18 132 L30 130 L31 140 L19 142 Z', '#6a5a4e', .7)}${S('M19 133 l1 1 M22 132.6 l1 1 M25 132.2 l1 1 M28 131.8 l1 1', '#e0d0b8', .5, .9)}
+    ${S('M88 148 l3 -3 l2 3 l3 -3 l2 3', INK, .8)}
     ${H.neck}
     ${H.face}
-    <ellipse cx="46" cy="76" rx="3.5" ry="2" fill="#5a4636" opacity=".25"/><ellipse cx="71" cy="49" rx="3" ry="1.6" fill="#5a4636" opacity=".2"/><ellipse cx="66" cy="86" rx="2.5" ry="1.4" fill="#5a4636" opacity=".2"/>
-    ${ln('M45 79 l3 1.5', '#7a4a3a', .6, .6)}
-    ${fill('M38 60 C42 50 50 46 60 46 C70 46 78 50 82 60 C76 54 68 51.5 60 51.5 C52 51.5 44 54 38 60 Z', '#1a0e0a', .35)}
-    ${fill('M36 72 C33 42 45 31 60 31 C75 31 87 42 84 72 C82 57 77 49 70 46.5 C64 45 56 45 50 46.5 C43 49 38 57 36 72 Z', 'url(#ra_h)')}
-    ${ln('M37 70 C35 52 42 47 50 46.5 C56 45 64 45 70 46.5 C78 47 85 52 83 70', '#6a5656', .8, .6)}`;
+    ${O('M56.5 66.8 L63.5 66.8 L63.5 69.6 L56.5 69.6 Z', '#f4e4c8', .5)}${S('M58.2 67.6 L58.2 68.8 M61.8 67.6 L61.8 68.8', '#c8b090', .4)}
+    <ellipse cx="46" cy="74" rx="2.6" ry="1.3" fill="#8a6a5a" opacity=".35"/>
+    ${F('M38 60 C42 51 50 47 60 47 C70 47 78 51 82 60 C76 55 68 52.5 60 52.5 C52 52.5 44 55 38 60 Z', H.c.shd, .45)}
+    ${O('M47 45 L49.5 53 L52.5 46.5 L55.5 54 L58 46.5 L61 53 L63 46 Z', '#3a2a28', .7)}
+    ${O('M36 72 C33 42 45 31 60 31 C75 31 87 42 84 72 C82 57 77 49 70 46.5 C64 45 56 45 50 46.5 C43 49 38 57 36 72 Z', hd, 1)}
+    ${F('M70 46.5 C77 49 82 57 84 72 C86 56 82 44 74 38 C73 41 72 44 70 46.5 Z', hds)}`;
 }
 
 function artRatboss() {
-  const H = head('rb', { type: 'm', hw: 24.5, jaw: 17, chin: 92, top: 32, skin: '#ad8c78', iris: '#e2b02a', eyeY: 60, eyeW: 4.3, eyeH: 2.1, tilt: -.3, browC: '#3a2a22', browT: 2.9, browIn: 2.6, browOut: -.8, browY: 53.5, age: .7, contour: 1.2, noseY: 71, mouthY: 82, neckW: 12.5 });
-  const defs = H.defs +
-    `<pattern id="rb_st" width="1.2" height="1.2" patternUnits="userSpaceOnUse"><circle cx=".3" cy=".4" r=".25" fill="#2a1e18"/><circle cx=".9" cy=".95" r=".2" fill="#2a1e18"/></pattern>` +
-    LG('rb_m', [[0, '#8a7a70'], [.4, '#5a4a42'], [1, '#2e2420']]) +
-    LG('rb_f', [[0, '#7a5a40'], [1, '#3a281a']]) +
-    LG('rb_r', [[0, '#9a6a44'], [1, '#5a3a22']], 0, 0, 1, 0) + RG('rb_eg', [[0, '#ffd23a', .5], [1, '#ffd23a', 0]]);
-  return `<defs>${defs}</defs>
-    ${ln('M100 14 L104 160', '#5a3e28', 5, 1)}${ln('M101 14 L105 160', '#8a6a4a', 1, .5)}
-    ${ln('M86 18 L116 12', '#7a4e30', 4, 1)}
-    ${ln('M88 18 L86 34 M96 16 L95 32 M104 15 L104 31 M112 13 L113 29', 'url(#rb_r)', 3, 1)}
-    <circle cx="95.5" cy="24" r="1.3" fill="#c0703a" opacity=".7"/><circle cx="104" cy="20" r="1" fill="#c0703a" opacity=".7"/>
-    ${fill(bodyPath(10), '#3a2a24')}
-    ${fill('M44 106 L76 106 L72 160 L48 160 Z', H.c.sD)}
-    ${ln('M52 114 C56 118 64 118 68 114 M54 124 L56 140 M66 124 L64 140', H.c.sDD, .8, .5)}
-    ${fill('M40 104 L48 104 L58 160 L50 160 Z', '#5a3a22')}
+  const H = aHead('rb', { type: 'big', skin: '#d0a286', eye: '#ffc020', glow: true, eyeY: 57, brow: '#3a2a22', bw: 2.8, bIn: 2.6, bOut: -.8, bY: 50, mouth: 'none' });
+  return `<defs>${H.defs}${LG('rb_m', [[0, '#9a8a7e'], [1, '#4a3e36']])}</defs>
+    ${O('M98 14 L103 14 L106 160 L101 160 Z', '#6a4a30', .8)}
+    ${O('M84 16 L116 10 L117 14 L85 20 Z', '#8a5a36', .8)}
+    ${S('M88 19 L86 34 M96 17 L95 32 M104 15.5 L104 31 M112 14 L113 29', INK, 3.4)}${S('M88 19 L86 34 M96 17 L95 32 M104 15.5 L104 31 M112 14 L113 29', '#a0703e', 2)}
+    ${O(bodyA(10), '#4a3428')}${F(bodyShade(10), '#34241c')}
+    ${O('M46 102 L74 102 L71 160 L49 160 Z', H.c.s, .8)}${F('M60 102 L74 102 L71 160 L60 160 Z', H.c.sh)}
+    ${O('M41 101 L48 101 L58 160 L51 160 Z', '#6a4426', .7)}
     ${H.neck}
     ${H.face}
-    ${fill('M37.5 52 C36.5 37 47 32 60 32 C73 32 83.5 37 82.5 52 C76 44 68 40.5 60 40.5 C52 40.5 44 44 37.5 52 Z', 'url(#rb_st)', .55)}
-    ${ln('M47 36 L56 48', '#7a5446', 1.5, .85)}${ln('M48.5 39.5 l2 -1.4 M50.8 42.5 l2 -1.4 M53.1 45.5 l2 -1.4', '#4a3026', .6, .9)}
-    ${MIR('<ellipse cx="51" cy="60" rx="5.5" ry="3.6" fill="url(#rb_eg)"/>')}
-    ${fill('M37 68 L83 68 L78 93 L42 93 Z', 'url(#rb_m)')}
-    ${ln('M37 68 L83 68 L78 93 L42 93 Z', '#9a8a7a', 1, .8)}
-    ${ln('M45 75 L75 75 M45.6 81 L74.4 81 M46.2 87 L73.8 87 M51 70 L51 91 M60 70 L60 92 M69 70 L69 91', '#1a120e', 1.6, .95)}
-    ${ln('M45 74.4 L75 74.4 M45.6 80.4 L74.4 80.4', '#b8a898', .4, .6)}
-    <circle cx="40" cy="70.5" r="1.2" fill="#c8b8a0"/><circle cx="80" cy="70.5" r="1.2" fill="#c8b8a0"/><circle cx="43.5" cy="90" r="1.2" fill="#c8b8a0"/><circle cx="76.5" cy="90" r="1.2" fill="#c8b8a0"/>
-    <ellipse cx="72" cy="85" rx="3" ry="2" fill="#a0582a" opacity=".55"/><ellipse cx="48" cy="77" rx="2" ry="1.5" fill="#a0582a" opacity=".5"/>
-    ${ln('M37 70 L35 64 M83 70 L85 64', '#2a1e18', 2, 1)}
-    ${fill('M2 126 C4 112 16 104 34 104 C40 100 46 100 50 104 L70 104 C74 100 80 100 86 104 C104 104 116 112 118 126 C112 124 108 128 102 126 C96 130 90 126 86 128 C80 124 74 128 68 126 L52 126 C46 128 40 124 34 128 C30 126 24 130 18 126 C12 128 8 124 2 126 Z', 'url(#rb_f)')}
-    ${ln('M8 116 l3 4 M14 110 l2 5 M22 107 l2 5 M30 105 l1 5 M38 103 l1 4 M82 103 l-1 4 M90 105 l-1 5 M98 107 l-2 5 M106 110 l-2 5 M112 116 l-3 4 M12 122 l2 3 M26 120 l1 4 M94 120 l-1 4 M108 122 l-2 3', '#a88a6a', .7, .6)}
-    ${ln('M10 124 l1 3 M20 121 l1 4 M36 120 l0 4 M84 120 l0 4 M100 121 l-1 4', '#1e140c', .7, .6)}`;
+    ${S('M47 33 L55 44', '#9a5a48', 1.5)}${S('M48.5 36.5 l2 -1.4 M50.8 39.5 l2 -1.4 M53.1 42.5 l2 -1.4', INK, .6)}
+    ${O('M37 64 L83 64 L78 90 L42 90 Z', 'url(#rb_m)', 1.1)}
+    ${S('M45 71 L75 71 M45.6 77 L74.4 77 M46.2 83 L73.8 83 M51 66 L51 88 M60 66 L60 89 M69 66 L69 88', '#1a120e', 1.6)}
+    ${S('M45 70.3 L75 70.3 M45.6 76.3 L74.4 76.3', '#d0c0b0', .4, .8)}
+    <circle cx="40.5" cy="66.5" r="1.2" fill="#e0d0c0" stroke="${INK}" stroke-width=".4"/><circle cx="79.5" cy="66.5" r="1.2" fill="#e0d0c0" stroke="${INK}" stroke-width=".4"/>
+    <ellipse cx="72" cy="82" rx="3" ry="2" fill="#a0582a" opacity=".6"/>
+    ${S('M37 66 L34.5 60 M83 66 L85.5 60', INK, 2)}
+    ${O('M2 124 C4 110 16 102 34 102 C40 98 46 98 50 102 L70 102 C74 98 80 98 86 102 C104 102 116 110 118 124 C112 122 108 126 102 124 C96 128 90 124 86 126 C80 122 74 126 68 124 L52 124 C46 126 40 122 34 126 C30 124 24 128 18 124 C12 126 8 122 2 124 Z', '#8a6444', 1)}
+    ${S('M8 114 l3 4 M16 108 l2 5 M24 105 l2 5 M32 103 l1 5 M88 103 l-1 5 M96 105 l-2 5 M104 108 l-2 5 M112 114 l-3 4', '#c4a080', .8, .9)}`;
 }
 
 function artCollector() {
-  const H = head('co', { type: 'm', hw: 21, jaw: 12.5, chin: 90, skin: '#d8b49a', iris: '#2a2a2a', browC: '#141418', browT: 1.8, browIn: 1.2, contour: .8,
-    mouth: c => fill('M54.5 80 C56.5 78.8 58.5 78.4 60 78.9 C61.8 78.3 64.5 78 66.8 77.8 C62.5 80.3 57.5 80.6 54.5 80 Z', '#8a5a50') +
-      fill('M54.5 80 C57.5 80.6 62.5 80.3 66.8 77.8 C65 81.8 57.5 83 54.5 80 Z', '#a0685c') +
-      ln('M54.2 80 C57.5 80.7 62.5 80.4 67 77.7', '#4a2420', .8, .9) +
-      ln('M67.3 77 C68.2 77.5 68.4 78.4 67.9 79.1', c.sDD, .5, .6) +
-      `<ellipse cx="61" cy="81.3" rx="1.6" ry=".5" fill="#fff" opacity=".25"/><ellipse cx="60" cy="84.4" rx="2.8" ry=".9" fill="${c.sD}" opacity=".3"/>` });
-  const defs = H.defs + LG('co_s', [[0, '#2c2c34'], [1, '#101014']]) +
-    LG('co_gl', [[0, '#3a4048'], [.45, '#0c0c10'], [1, '#1e2228']]) +
-    LG('co_h', [[0, '#2a2a30'], [.5, '#0e0e12'], [1, '#060608']]) +
-    LG('co_g', [[0, '#f8e0a0'], [1, '#a07a30']], 0, 0, 1, 0);
-  return `<defs>${defs}</defs>
-    ${fill(bodyPath(2), 'url(#co_s)')}
-    ${fill('M50 103 L60 128 L70 103 Z', '#ece8e0')}${ln('M50 103 L60 128 L70 103', '#b8b4ac', .6, .8)}
-    ${fill('M58 106 L62 106 L62.6 126 L60 130 L57.4 126 Z', '#0a0a0c')}${ln('M59.2 108 L59.6 124', '#4a4a52', .5, .7)}
-    ${fill('M47 101 L58 124 L51 132 L36 108 Z', '#24242c')}${fill('M73 101 L62 124 L69 132 L84 108 Z', '#24242c')}
-    ${ln('M47 101 L58 124 L51 132 M73 101 L62 124 L69 132', '#4a4a56', .7, .8)}
-    ${fill('M84 124 L94 122 L94.5 125 L84.5 127 Z', '#c8323c')}
-    <path d="M42 110 Q60 134 78 110" stroke="url(#co_g)" stroke-width="2" fill="none"/>
-    ${ln('M44 113 Q60 133 76 113', '#6e5530', .5, .7)}
-    ${ln('M26 130 C28 142 27 152 26 160 M94 130 C92 142 93 152 94 160', '#000', .9, .6)}
+  const H = aHead('co', { type: 'm', skin: '#f2d2bc', eye: '#2a2a2a', brow: '#141418', bw: 1.9, bIn: 1, mouth: 'smirk' });
+  const hb = '#1c1c22';
+  return `<defs>${H.defs}${LG('co_gl', [[0, '#4a525c'], [.5, '#101016'], [1, '#262c34']])}${LG('co_g', [[0, '#f8e0a0'], [1, '#a07a30']], 0, 0, 1, 0)}</defs>
+    ${O(bodyA(2), '#24242c')}${F(bodyShade(2), '#16161c')}
+    ${O('M52 100 L60 126 L68 100 Z', '#f2eee6', .8)}
+    ${O('M58.2 103 L61.8 103 L62.4 123 L60 127 L57.6 123 Z', '#0e0e12', .7)}
+    ${O('M47.5 99 L58 122 L51 130 L37 105 Z', '#2c2c36', .8)}${O('M72.5 99 L62 122 L69 130 L83 105 Z', '#22222a', .8)}
+    ${O('M84 121 L94 119 L94.5 122 L84.5 124 Z', '#c8323c', .6)}
+    <path d="M43 106 Q60 130 77 106" stroke="${INK}" stroke-width="3" fill="none"/><path d="M43 106 Q60 130 77 106" stroke="url(#co_g)" stroke-width="1.8" fill="none"/>
     ${H.neck}
     ${H.face}
-    ${fill('M38.6 54 L39.4 66 L41 66 L41.2 50 Z', '#141418')}${fill('M81.4 54 L80.6 66 L79 66 L78.8 50 Z', '#141418')}
-    ${fill('M38 58 C36 37 52 30.5 64 32 C78 33.5 85 44 82 58 C80 49 76 44 68 42.5 C58 41 47 44 40.5 52 C39.5 54 38.6 56 38 58 Z', 'url(#co_h)')}
-    ${ln('M42 50 C48 40 58 36 70 37 M45 47 C52 40 62 38.5 74 40 M50 43 C58 39 68 39 78 43 M41 54 C44 46 50 42 56 40.5', '#4a4a56', .55, .6)}
-    ${ln('M52 37 C60 34.5 68 35 74 37', '#9a9aaa', 1.2, .45)}
-    ${MIR(fill('M41.5 59 C41.5 57.8 42.5 57.5 44 57.5 L55 57.5 C56.5 57.5 57.3 58.3 57 60 L56.2 64.5 C55.8 66.6 54.4 67.5 52 67.5 L46.5 67.5 C43.5 67.5 42.2 66 41.8 63.5 Z', 'url(#co_gl)') + ln('M41.5 59 L38.5 60', '#0a0a0c', 1.2, 1))}
-    ${ln('M57 59 Q60 57.6 63 59', '#0a0a0c', 1.2, 1)}
-    ${MIR(ln('M43.5 59.5 L47 63.5 M45.5 59 L48.5 62.4', '#fff', .5, .35))}
-    ${ln('M42 57.8 L56 57.8 M64 57.8 L78 57.8', '#6a7078', .5, .8)}`;
+    ${MIR(O('M42 58.5 C42 57.3 43 57 44.5 57 L55 57 C56.5 57 57.3 57.8 57 59.5 L56.3 63.8 C55.9 65.9 54.5 66.8 52 66.8 L47 66.8 C44 66.8 42.7 65.3 42.3 62.8 Z', 'url(#co_gl)', .9) + S('M42 58.5 L39.5 59.5', INK, 1.2) + S('M44 59 L47.5 62.8 M46 58.6 L49 61.8', '#fff', .6, .55))}
+    ${S('M57 58.6 Q60 57.2 63 58.6', INK, 1.2)}
+    ${O('M39.5 50 L40.2 62 L41.8 62 L42 47 Z', hb, .6)}${O('M80.5 50 L79.8 62 L78.2 62 L78 47 Z', hb, .6)}
+    ${O('M39 54 C37 38 47 29 60 28.5 C74 28 83 38 81 54 C79 46 74 41 66 39.5 C57 38.5 47 41.5 42 48 C40.5 50 39.5 52 39 54 Z', hb, 1)}
+    ${S('M43 47 C48 40 57 36.5 68 37 M46 44 C52 39 61 37.5 72 39.5 M51 40.5 C58 37.5 67 37.5 76 41.5', '#4a4a58', .6, .9)}
+    ${S('M50 34 C57 31.5 66 31.8 73 34.5', '#8a8a9c', 1.4, .8)}
+    ${O('M64 39.5 C66 43 66.5 46 65 49 C64.5 46 63.5 43 61.5 40.5 Z', hb, .6)}`;
 }
 
 function artPuppet() {
-  const defs = RG('pu_f', [[0, '#fbf3e6'], [.55, '#e6d6bc'], [1, '#b49e80']], .4, .35, .65) +
-    LG('pu_b', [[0, '#6a4456'], [1, '#341e2a']]) + LG('pu_w', [[0, '#c8ae86'], [1, '#7a6040']], 0, 0, 1, 0) +
-    RG('pu_e', [[0, '#3a2a30'], [.7, '#1a1014'], [1, '#060405']], .4, .35, .6) +
-    RG('pu_ch', [[0, '#e06a6a', .6], [1, '#e06a6a', 0]]) + LG('pu_hr', [[0, '#5a3040'], [1, '#2a1420']]);
-  return `<defs>${defs}</defs>
-    ${ln('M38 0 L42 48 M82 0 L78 48 M24 0 L28 112 M96 0 L92 112', '#e8e0d0', .6, .6)}
-    ${fill(bodyPath(), 'url(#pu_b)')}
-    ${ln('M26 128 C28 142 27 152 26 160 M94 128 C92 142 93 152 94 160', '#1e0e16', .9, .6)}
-    <circle cx="60" cy="130" r="2" fill="#d9b46c"/><circle cx="60" cy="144" r="2" fill="#d9b46c"/>
-    <rect x="55.5" y="82" width="9" height="24" rx="2" fill="url(#pu_w)"/>
-    ${ln('M56 90 L64 90 M56 98 L64 98', '#5a4430', .5, .7)}
-    ${fill('M28 108 L34 117 L40 108 L46 117 L52 108 L60 118 L68 108 L74 117 L80 108 L86 117 L92 108 L89 103 L31 103 Z', '#efe6d4')}
-    ${ln('M34 117 L36 104 M46 117 L46 104 M60 118 L60 104 M74 117 L74 104 M86 117 L84 104', '#b8ac98', .6, .8)}
-    <circle cx="60" cy="62" r="23" fill="url(#pu_f)"/>
-    <circle cx="60" cy="62" r="23" fill="none" stroke="#8a7458" stroke-width=".6" opacity=".6"/>
-    ${fill('M37.5 58 C37 42 47 39 60 39 C73 39 83 42 82.5 58 C80 50 76 46 72 46 C70 50 66 51 62 49 C58 52 52 52 48 48 C44 48 40 52 37.5 58 Z', 'url(#pu_hr)')}
-    ${ln('M46 42 C52 40 60 40 66 41', '#c890a8', 1.2, .5)}
-    <ellipse cx="50" cy="54" rx="5" ry="2.2" fill="#fff" opacity=".45" transform="rotate(-20 50 54)"/>
-    ${ln('M72 46 L69 52 L72 55.5 L67.5 61 M69 52 L65 53 M48 76 L45 80 L47 83', '#7a6a5a', .5, .75)}
-    ${MIR('<circle cx="51" cy="61" r="5.4" fill="url(#pu_e)"/><circle cx="51" cy="61" r="5.4" fill="none" stroke="#5a4a50" stroke-width=".7"/>' +
-      '<circle cx="49.6" cy="59.6" r=".7" fill="#8a7a80"/><circle cx="52.4" cy="59.6" r=".7" fill="#8a7a80"/><circle cx="49.6" cy="62.4" r=".7" fill="#8a7a80"/><circle cx="52.4" cy="62.4" r=".7" fill="#8a7a80"/>' +
-      ln('M49.6 59.6 L52.4 62.4 M52.4 59.6 L49.6 62.4', '#e8dcc8', .7, .9) +
-      '<ellipse cx="44" cy="71" rx="5" ry="3.6" fill="url(#pu_ch)"/>')}
-    <circle cx="49.5" cy="58.5" r="1.1" fill="#fff" opacity=".6"/><circle cx="67.5" cy="58.5" r="1.1" fill="#fff" opacity=".6"/>
-    ${ln('M44 74 Q60 90 76 74', '#5a2a2a', 2, 1)}${ln('M44.5 74.6 Q60 89 75.5 74.6', '#a86060', .5, .7)}
-    ${ln('M48 77.5 L46 81.5 M53.5 81.5 L52.5 85.5 M60 83 L60 87 M66.5 81.5 L67.5 85.5 M72 77.5 L74 81.5', '#5a2a2a', 1.1, .95)}`;
+  const sk = '#f6ead8', sks = '#dccab0', hb = '#5a3048', hs = '#3c1e30';
+  return `<defs>${RG('pu_c', [[0, '#ff7a8a', .55], [1, '#ff7a8a', 0]])}</defs>
+    ${S('M38 0 L42 46 M82 0 L78 46 M24 0 L28 110 M96 0 L92 110', '#efe6d8', .7, .7)}
+    ${O(bodyA(), '#6a4456')}${F(bodyShade(), '#4e3040')}
+    <circle cx="60" cy="128" r="2" fill="#d9b46c" stroke="${INK}" stroke-width=".5"/><circle cx="60" cy="142" r="2" fill="#d9b46c" stroke="${INK}" stroke-width=".5"/>
+    ${O('M55.5 80 L64.5 80 L64.5 100 L55.5 100 Z', '#c4a47c', .8)}${S('M55.5 88 L64.5 88', INK, .6, .6)}
+    ${O('M28 106 L34 115 L40 106 L46 115 L52 106 L60 116 L68 106 L74 115 L80 106 L86 115 L92 106 L89 100 L31 100 Z', '#f4ece0', .9)}
+    ${S('M34 115 L36 102 M46 115 L46 102 M60 116 L60 102 M74 115 L74 102 M86 115 L84 102', '#c8bca8', .6, .9)}
+    ${O('M37 60 C37 44 47 37 60 37 C73 37 83 44 83 60 C83 75 73 85 60 85 C47 85 37 75 37 60 Z', sk, 1)}
+    ${F('M72 41 C79 46 83 53 83 60 C83 72 76 81 66 84 C74 77 77 67 76 58 C75 51 74 46 72 41 Z', sks)}
+    ${O('M36.5 60 C35 42 46 34 60 34 C74 34 85 42 83.5 60 C82 52 79 47 74 45 L72 51 L68 45 L64 52 L60 45 L56 52 L52 45 L48 51 L46 45 C41 47 38 52 36.5 60 Z', hb, 1)}
+    ${F('M74 45 C79 47 82 52 83.5 60 C85 50 82 41 75 37 C75 40 74.5 43 74 45 Z', hs)}
+    ${S('M45 39 C50 36.5 56 36 61 36.5', '#a8708c', 1.4, .9)}
+    ${S('M71 50 L68.5 55 L71 58 L67 63', '#8a7a68', .6, .9)}
+    ${MIR(`<circle cx="50" cy="62" r="5.3" fill="#1e1418" stroke="${INK}" stroke-width=".8"/>` +
+      `<circle cx="48.7" cy="60.7" r=".7" fill="#7a6a70"/><circle cx="51.3" cy="60.7" r=".7" fill="#7a6a70"/><circle cx="48.7" cy="63.3" r=".7" fill="#7a6a70"/><circle cx="51.3" cy="63.3" r=".7" fill="#7a6a70"/>` +
+      S('M48.7 60.7 L51.3 63.3 M51.3 60.7 L48.7 63.3', '#f0e4d0', .7) + '<ellipse cx="45" cy="71" rx="5" ry="3.4" fill="url(#pu_c)"/>')}
+    <circle cx="48.6" cy="59.6" r="1.1" fill="#fff" opacity=".7"/><circle cx="68.6" cy="59.6" r="1.1" fill="#fff" opacity=".7"/>
+    ${S('M46 74 Q60 86 74 74', INK, 1.6)}
+    ${S('M49.5 77.5 L48 80.5 M54.5 80.5 L53.8 83.5 M60 81.8 L60 84.8 M65.5 80.5 L66.2 83.5 M70.5 77.5 L72 80.5', INK, 1)}`;
 }
 
 function artMarion() {
-  const H = head('ma', { type: 'f', hw: 19.8, jaw: 11, chin: 88.5, skin: '#f2e8e2', closed: 'happy', eyeW: 4.8, eyeH: 2.4, lashes: true, liner: '#140c12', browC: '#1a1218', browT: 1.2, browIn: -.4, browOut: .6, browY: 55.5, blush: .25,
-    mouth: c => fill('M50.5 76.5 C54 79 66 79 69.5 76.5 C67 84 53 84 50.5 76.5 Z', '#3a0c12') +
-      fill('M52 77.6 C56 79.6 64 79.6 68 77.6 L67.2 79 C63 80.8 57 80.8 52.8 79 Z', '#f6f0ea') +
-      fill('M50.5 76.5 C53 75 56.5 74.6 60 75.6 C63.5 74.6 67 75 69.5 76.5 C66 78.8 54 78.8 50.5 76.5 Z', '#a8222c') +
-      fill('M50.5 76.5 C53 86.5 67 86.5 69.5 76.5 C67 84 53 84 50.5 76.5 Z', '#c8323c') +
-      `<ellipse cx="61" cy="83.4" rx="2.4" ry=".55" fill="#fff" opacity=".4"/>` +
-      ln('M49.5 75.5 L48.2 74 M70.5 75.5 L71.8 74 M49.8 77.5 L48 78.2 M70.2 77.5 L72 78.2', '#a8222c', .6, .85) +
-      `<ellipse cx="60" cy="86.2" rx="3" ry=".8" fill="${c.sD}" opacity=".3"/>` });
-  const hand = fill('M2 14 C8 10 22 10 28 14 C30.5 16 30.5 19.5 28.6 21 L27.5 29 C27.3 30.3 25.8 30.3 25.6 29 L25 23 L23.6 31 C23.4 32.3 21.8 32.3 21.7 31 L21.4 23.5 L19.4 30.5 C19 31.7 17.5 31.5 17.6 30.2 L18 23 L15.6 28 C15.1 29 13.8 28.6 14 27.5 L15.2 21 C10 20 4 19 2 18 Z', 'url(#ma_hd)') +
-    ln('M18.5 18 C21 17 24 17 26.5 18', H.c.sDD, .4, .5) + ln('M26.5 29 L28 160 M22.6 31 L24 112 M18.5 30.5 L17 160 M14.6 28 L12 140', '#e8e0f0', .5, .6) +
-    fill('M0 9 C4 8 8 10 9 13 C8 17 4 19 0 19 Z', '#2e1a2e') + ln('M9 13 C10 15 9.5 17 8.5 18', '#e8e0f0', .6, .7);
-  const defs = H.defs + LG('ma_d', [[0, '#5a2e5a'], [1, '#22102a']]) + LG('ma_h', [[0, '#2a2230'], [.5, '#14101a'], [1, '#08060a']]) +
-    LG('ma_hd', [[0, '#fbf6f2'], [1, '#d8c8c0']]) + LG('ma_g', [[0, '#f8e0a0'], [1, '#a07a30']], 0, 0, 1, 0);
-  return `<defs>${defs}</defs>
-    ${fill(bodyPath(), 'url(#ma_d)')}
-    ${ln('M26 128 C28 142 27 152 26 160 M94 128 C92 142 93 152 94 160 M44 116 C46 130 46 146 44 160 M76 116 C74 130 74 146 76 160', '#0e0612', .9, .6)}
-    ${ln('M12 126 C18 116 30 111 42 110 M108 126 C102 116 90 111 78 110', '#8a5a8a', 1, .45)}
+  const H = aHead('ma', { type: 'f', skin: '#fcf3ef', closed: 'happy', brow: '#1a1218', bw: 1.1, bIn: -.4, bOut: .5, bY: 53.5, blush: .3,
+    mouth: c => O('M52.5 75.5 C55.5 77.5 64.5 77.5 67.5 75.5 C66 82 54 82 52.5 75.5 Z', '#5a0e18', .9) +
+      F('M54 76.7 C57 78 63 78 66 76.7 L65.4 78 C62 79.2 58 79.2 54.6 78 Z', '#fff') +
+      S('M52.5 75.5 C55.5 77.5 64.5 77.5 67.5 75.5', '#c8323c', 1.1) +
+      S('M51.5 74.6 L50.4 73.4 M68.5 74.6 L69.6 73.4 M51.7 76.6 L50.2 77.2 M68.3 76.6 L69.8 77.2', '#c8323c', .6) });
+  const hb = '#1e1826', hs = '#0e0a12', hh = '#6a5a7a';
+  const hand = O('M2 14 C8 10 22 10 28 14 C30.5 16 30.5 19.5 28.6 21 L27.5 29 C27.3 30.3 25.8 30.3 25.6 29 L25 23 L23.6 31 C23.4 32.3 21.8 32.3 21.7 31 L21.4 23.5 L19.4 30.5 C19 31.7 17.5 31.5 17.6 30.2 L18 23 L15.6 28 C15.1 29 13.8 28.6 14 27.5 L15.2 21 C10 20 4 19 2 18 Z', H.c.s, .8) +
+    S('M26.5 29 L28 160 M22.6 31 L24 110 M18.5 30.5 L17 160 M14.6 28 L12 140', '#ece4f4', .5, .75) +
+    O('M0 9 C4 8 8 10 9 13 C8 17 4 19 0 19 Z', '#3a2040', .8);
+  return `<defs>${H.defs}${LG('ma_g', [[0, '#f8e0a0'], [1, '#a07a30']], 0, 0, 1, 0)}</defs>
+    ${O(bodyA(), '#4e2a52')}${F(bodyShade(), '#361c3a')}
+    ${S('M28 128 C30 140 29 150 28 160 M44 116 C46 130 46 146 44 160', '#22102a', .9, .8)}
     ${H.neck}
-    ${fill('M46 92 C51 100 69 100 74 92 L77 105 C66 111 54 111 43 105 Z', '#2e1a2e')}
-    ${ln('M43 105 C54 111 66 111 77 105', '#e8dcea', 1.4, .7)}${ln('M44 106.5 l1 1.5 M48 108.2 l.8 1.6 M52 109.2 l.6 1.6 M56 109.8 l.3 1.6 M60 110 l0 1.6 M64 109.8 l-.3 1.6 M68 109.2 l-.6 1.6 M72 108.2 l-.8 1.6 M76 106.5 l-1 1.5', '#e8dcea', .5, .6)}
-    <circle cx="60" cy="112" r="2.6" fill="#c8323c" stroke="url(#ma_g)" stroke-width=".9"/><circle cx="59.2" cy="111.2" r=".7" fill="#fff" opacity=".6"/>
-    <circle cx="60" cy="31" r="12" fill="url(#ma_h)"/>
-    ${ln('M51 26 C55 22 65 22 69 26 M50 31 C54 27 66 27 70 31 M51 36 C55 33 65 33 69 36', '#4a3a52', .5, .6)}
-    ${ln('M66 20 L74 15', 'url(#ma_g)', 1.2, 1)}<circle cx="74.5" cy="14.7" r="1.4" fill="#c8323c"/>
+    ${O('M48 90 C52 97 68 97 72 90 L76 102 C66 108 54 108 44 102 Z', '#3a2040', .9)}
+    ${S('M44.5 103 C54 109 66 109 75.5 103', '#efe4f2', 1.4, .9)}
+    <circle cx="60" cy="109" r="2.6" fill="#c8323c" stroke="${INK}" stroke-width=".7"/><circle cx="59.2" cy="108.2" r=".7" fill="#fff" opacity=".7"/>
+    ${O('M48 31 A12 12 0 1 1 72 31 A12 12 0 1 1 48 31 Z', hb)}
+    ${S('M51 26 C55 22 65 22 69 26 M51 33 C55 29.5 65 29.5 69 33', hh, .6, .8)}
+    ${S('M66 20 L74 15', INK, 2)}${S('M66 20 L74 15', 'url(#ma_g)', 1.1)}<circle cx="74.5" cy="14.7" r="1.4" fill="#c8323c" stroke="${INK}" stroke-width=".4"/>
     ${H.face}
-    ${fill('M38.5 64 C36 40 48 35.5 60 35.5 C72 35.5 84 40 81.5 64 C80 52 74 45 66 43.5 C63 43 61 41.5 60 40 C59 41.5 57 43 54 43.5 C46 45 40 52 38.5 64 Z', 'url(#ma_h)')}
-    ${ln('M60 37 C56 39 50 41 45 46 M60 37 C64 39 70 41 75 46 M58 39 C52 42 45 47 41 55 M62 39 C68 42 75 47 79 55', '#5a4a62', .5, .55)}
-    ${ln('M50 39 C54 37 58 36.5 60 37', '#8a7a92', 1, .5)}
+    ${O('M39.5 56 C38 66 38.5 76 41 84 L43 76 L44 82 C44.5 72 44.3 64 43.6 57 Z', hb, .8)}
+    ${O('M80.5 56 C82 66 81.5 76 79 84 L77 76 L76 82 C75.5 72 75.7 64 76.4 57 Z', hb, .8)}
+    ${O('M38.5 62 C36 40 48 34.5 60 34.5 C72 34.5 84 40 81.5 62 C80 51 74 44.5 66 43 C63 42.5 61 41 60 39.5 C59 41 57 42.5 54 43 C46 44.5 40 51 38.5 62 Z', hb, 1)}
+    ${F('M66 43 C74 44.5 80 51 81.5 62 C83.5 50 80 41 72 37 C70 39 68 41 66 43 Z', hs)}
+    ${S('M47 38.5 C51 36.5 55.5 36 59 36.5 M62 36.5 C66 36.4 70 37.2 73 38.8', hh, 1.3)}
     ${MIR(hand)}`;
 }
 
 function artPurger() {
-  const H = head('pg', { type: 'm', skin: '#d4ae94', hw: 21, jaw: 12.5, lip: '#9a6a5e', lipW: 5, lipF: .7, smile: .5, contour: 1 });
-  const defs = H.defs + LG('pg_m', [[0, '#f4f6f8'], [.4, '#c4cad0'], [1, '#7a8088']], 0, 0, 1, 0) +
-    LG('pg_a', [[0, '#e0e4e8'], [1, '#9aa0a8']]) + LG('pg_k', [[0, '#9aa0a6'], [1, '#5a6068']]) +
-    RG('pg_gl', [[0, '#ffd27a', .8], [1, '#ffb030', 0]]);
-  return `<defs>${defs}</defs>
-    ${fill('M12 160 C14 120 30 100 60 98 C90 100 106 120 108 160 Z', 'url(#pg_k)')}
-    ${ln('M22 160 C24 136 30 120 40 110 M98 160 C96 136 90 120 80 110', '#3a4048', 1, .5)}
-    ${fill(bodyPath(), 'url(#pg_a)')}
-    ${fill('M44 106 L76 106 L73 160 L47 160 Z', '#f0ece4')}
-    ${ln('M44 106 L47 160 M76 106 L73 160', '#8a9098', .8, .8)}
-    <circle cx="60" cy="126" r="8" fill="none" stroke="#d9b46c" stroke-width="2"/>
-    ${ln('M60 113 L60 117 M60 135 L60 139 M47 126 L51 126 M69 126 L73 126 M51 117 L53.5 119.5 M69 117 L66.5 119.5 M51 135 L53.5 132.5 M69 135 L66.5 132.5', '#d9b46c', 1.6, 1)}
+  const H = aHead('pg', { type: 'm', skin: '#f2d2bc', mouth: 'serious' });
+  return `<defs>${H.defs}${LG('pg_m', [[0, '#ffffff'], [.5, '#cdd2d8'], [1, '#8a9098']], 0, 0, 1, 0)}${RG('pg_gl', [[0, '#ffd27a', .8], [1, '#ffb030', 0]])}</defs>
+    ${O('M12 160 C14 120 30 100 60 98 C90 100 106 120 108 160 Z', '#8a9096')}
+    ${O(bodyA(), '#dde2e8')}${F(bodyShade(), '#b4bac2')}
+    ${O('M45 103 L75 103 L72 160 L48 160 Z', '#f6f2ea', .8)}
+    <circle cx="60" cy="124" r="8" fill="none" stroke="#d9b46c" stroke-width="2"/>
+    ${S('M60 111 L60 115 M60 133 L60 137 M47 124 L51 124 M69 124 L73 124 M51 115 L53.5 117.5 M69 115 L66.5 117.5 M51 133 L53.5 130.5 M69 133 L66.5 130.5', '#d9b46c', 1.6)}
     ${H.neck}
-    ${fill('M45 95 C52 103 68 103 75 95 L79 104 C68 112 52 112 41 104 Z', 'url(#pg_m)')}
+    ${O('M47 92 C53 99 67 99 73 92 L78 101 C68 109 52 109 42 101 Z', 'url(#pg_m)')}
     ${H.face}
-    ${fill('M41 70 C46 68.5 74 68.5 79 70 L78 73.5 C70 71.5 50 71.5 42 73.5 Z', '#1a1416', .35)}
-    ${fill('M36.5 70 C34 44 45 32.5 60 32.5 C75 32.5 86 44 83.5 70 L79 72 C78 66 74 68.5 70 68.5 L50 68.5 C46 68.5 42 66 41 72 Z', 'url(#pg_m)')}
-    ${MIR(fill('M36.5 66 L38.5 84 C40 86.5 43 86.5 44 84 L43.5 70 L41 69 Z', 'url(#pg_m)') + ln('M38 70 L39.6 83', '#6a7078', .5, .6))}
-    ${ln('M60 33.5 L60 57', '#ffffff', 1.4, .7)}${ln('M61 34 L61 57', '#8a9098', .6, .6)}
-    ${ln('M38 56 C42 42 78 42 82 56', '#8a9098', .7, .7)}
-    <rect x="40.5" y="59" width="39" height="6" rx="3" fill="#141418"/>
-    <ellipse cx="60" cy="62" rx="22" ry="5" fill="url(#pg_gl)" opacity=".7"/>
-    <rect x="44" y="61.2" width="32" height="1.8" rx=".9" fill="#ffe2a0"/>
-    <circle cx="44" cy="68" r=".9" fill="#5a6068"/><circle cx="76" cy="68" r=".9" fill="#5a6068"/>
-    <circle cx="60" cy="49" r="2.5" fill="none" stroke="#d9b46c" stroke-width=".9"/>`;
+    ${F('M41 68 C46 66.5 74 66.5 79 68 L78 71.5 C70 69.5 50 69.5 42 71.5 Z', H.c.shd, .45)}
+    ${O('M36.5 68 C34 43 45 31.5 60 31.5 C75 31.5 86 43 83.5 68 L79 70 C78 64 74 66.5 70 66.5 L50 66.5 C46 66.5 42 64 41 70 Z', 'url(#pg_m)', 1)}
+    ${MIR(O('M36.5 64 L38.5 82 C40 84.5 43 84.5 44 82 L43.5 68 L41 67 Z', 'url(#pg_m)', .8))}
+    ${S('M60 32.5 L60 55', '#ffffff', 1.4)}${S('M61 33 L61 55', '#8a9098', .6, .7)}
+    ${O('M40.5 57 L79.5 57 C80.5 57 81 58 81 59.5 C81 61.5 80.5 63 79.5 63 L40.5 63 C39.5 63 39 61.5 39 59.5 C39 58 39.5 57 40.5 57 Z', '#141418', .8)}
+    <ellipse cx="60" cy="60" rx="22" ry="5" fill="url(#pg_gl)" opacity=".7"/>
+    <rect x="44" y="59.2" width="32" height="1.8" rx=".9" fill="#ffe8b0"/>
+    <circle cx="60" cy="47" r="2.5" fill="none" stroke="#d9b46c" stroke-width=".9"/>`;
 }
 
 function artAurel() {
-  const H = head('au', { type: 'm', hw: 19, jaw: 12, chin: 89.5, top: 35, skin: '#e8cfba', closed: 'calm', eyeY: 63.5, eyeW: 4.5, eyeH: 2.4, browC: '#b0a498', browT: 1.3, browIn: -.3, browOut: .9, lip: '#b07a6e', lipW: 4.6, lipF: .75, smile: -.4, age: .25, contour: .3, neckW: 7.5 });
-  const defs = H.defs + LG('au_r', [[0, '#faf6ee'], [1, '#c8c0b0']]) + LG('au_g', [[0, '#f8e0a0'], [.5, '#d9b46c'], [1, '#8a6a30']], 0, 0, 1, 0) +
-    RG('au_hl', [[.7, '#ffe9b0', 0], [.85, '#ffe9b0', .25], [1, '#ffe9b0', 0]]);
-  return `<defs>${defs}</defs>
-    <circle cx="60" cy="58" r="52" fill="url(#au_hl)"/>
-    <circle cx="60" cy="58" r="42" fill="none" stroke="#d9b46c" stroke-width="3" opacity=".85"/>
-    <circle cx="60" cy="58" r="48" fill="none" stroke="#d9b46c" stroke-width="1" opacity=".4"/>
-    ${fill('M33 78 C29 42 43 29 60 29 C77 29 91 42 87 78 L84 102 L36 102 Z', 'url(#au_r)')}
-    ${fill(bodyPath(4), 'url(#au_r)')}
-    ${ln('M24 128 C26 140 25 150 24 160 M96 128 C94 140 95 150 96 160 M42 118 C44 132 44 146 42 160 M78 118 C76 132 76 146 78 160', '#9a9080', .9, .6)}
-    ${fill('M50 102 L57 102 L55 160 L46 160 Z', 'url(#au_g)')}${fill('M70 102 L63 102 L65 160 L74 160 Z', 'url(#au_g)')}
-    ${ln('M51 115 L56 115 M50 130 L55.5 130 M49 145 L55 145 M69 115 L64 115 M70 130 L64.5 130 M71 145 L65 145', '#8a6a30', .7, .8)}
+  const H = aHead('au', { type: 'm', skin: '#f8e4d6', closed: 'calm', brow: '#d0c6b8', bw: 1.4, bIn: -.4, bOut: .8, mouth: 'smile' });
+  const hr = '#faf6ee', hrs = '#d4ccbe';
+  return `<defs>${H.defs}${LG('au_g', [[0, '#f8e0a0'], [.5, '#d9b46c'], [1, '#8a6a30']], 0, 0, 1, 0)}${RG('au_hl', [[.7, '#ffe9b0', 0], [.85, '#ffe9b0', .3], [1, '#ffe9b0', 0]])}</defs>
+    <circle cx="60" cy="56" r="52" fill="url(#au_hl)"/>
+    <circle cx="60" cy="56" r="42" fill="none" stroke="#d9b46c" stroke-width="3"/>
+    <circle cx="60" cy="56" r="48" fill="none" stroke="#d9b46c" stroke-width="1" opacity=".5"/>
+    ${O('M33 76 C29 40 43 27 60 27 C77 27 91 40 87 76 L84 100 L36 100 Z', hrs)}
+    ${O(bodyA(4), hr)}${F(bodyShade(4), hrs)}
+    ${O('M51 99 L57 99 L55 160 L46 160 Z', 'url(#au_g)', .8)}${O('M69 99 L63 99 L65 160 L74 160 Z', 'url(#au_g)', .8)}
+    ${S('M51 115 L56 115 M50 130 L55.5 130 M49 145 L55 145 M69 115 L64 115 M70 130 L64.5 130 M71 145 L65 145', '#8a6a30', .7, .9)}
     ${H.neck}
-    ${ln('M60 102 L60 116', '#8a6a30', .8, .9)}
-    ${fill('M60 116 C54 116 53 124 52 130 L68 130 C67 124 66 116 60 116 Z', 'url(#au_g)')}
-    ${ln('M60 116 C54 116 53 124 52 130 L68 130 C67 124 66 116 60 116 Z', '#6e5020', .5, .9)}
-    <circle cx="60" cy="133" r="2.5" fill="#8a6a30"/><ellipse cx="57" cy="121" rx="1" ry="2.6" fill="#fff" opacity=".45"/>
+    ${S('M60 99 L60 113', INK, .8)}
+    ${O('M60 113 C54 113 53 121 52 127 L68 127 C67 121 66 113 60 113 Z', 'url(#au_g)', .8)}
+    <circle cx="60" cy="130" r="2.5" fill="#8a6a30" stroke="${INK}" stroke-width=".5"/><ellipse cx="57" cy="118" rx="1" ry="2.6" fill="#fff" opacity=".5"/>
     ${H.face}
-    ${ln('M41 58 l-1 4 M42 62 l-1.4 3 M79 58 l1 4 M78 62 l1.4 3', '#c8c0b8', .6, .8)}
-    ${fill('M40 62 C44 52 52 48 60 48 C68 48 76 52 80 62 C74 56 66 53.5 60 53.5 C54 53.5 46 56 40 62 Z', '#5a4a3a', .12)}
-    ${fill('M36 76 C33 46 45 34 60 34 C75 34 87 46 84 76 C83 61 79 51 72 47.5 C66 45.5 54 45.5 48 47.5 C41 51 37 61 36 76 Z', 'url(#au_r)')}
-    ${ln('M37 74 C35 58 41 50 48 47.5 C54 45.5 66 45.5 72 47.5 C79 50 85 58 83 74', 'url(#au_g)', 1.3, .9)}
-    ${ln('M46 37 C42 44 40 54 40 66 M74 37 C78 44 80 54 80 66 M60 34 L60 44', '#a8a090', .7, .5)}`;
+    ${O('M40 52 C38.5 64 39 76 41.5 86 L43.5 78 L44.8 84 C45.2 72 45 62 44 53 Z', '#ece6dc', .8)}
+    ${O('M80 52 C81.5 64 81 76 78.5 86 L76.5 78 L75.2 84 C74.8 72 75 62 76 53 Z', '#ece6dc', .8)}
+    ${O('M42 50 L46 46 L49 52 L53 45.5 L56.5 51.5 L60 45 L63.5 51.5 L67 45.5 L71 52 L74 46 L78 50 C72 43 66 41 60 41 C54 41 48 43 42 50 Z', '#ece6dc', .8)}
+    ${O('M36 74 C33 46 45 32 60 32 C75 32 87 46 84 74 C83 59 79 49 72 45.5 C66 43.5 54 43.5 48 45.5 C41 49 37 59 36 74 Z', hr, 1)}
+    ${F('M72 45.5 C79 49 83 59 84 74 C86 58 82 44 72 36 C72.5 39 72.5 42 72 45.5 Z', hrs)}
+    ${S('M37.5 72 C35.5 57 41 49 48 45.5 C54 43.5 66 43.5 72 45.5 C79 49 84.5 57 82.5 72', 'url(#au_g)', 1.3)}`;
 }
 
 const ART = {
@@ -879,6 +761,7 @@ const ART = {
   rat: artRat(), ratboss: artRatboss(), collector: artCollector(), puppet: artPuppet(),
   marion: artMarion(), purger: artPurger(), aurel: artAurel(),
 };
+
 const FOE_BY_NAME = Object.fromEntries(Object.entries(FOES).map(([k, f]) => [f.name, k]));
 function svgFor(key, small) {
   if (!ART[key]) return null;
