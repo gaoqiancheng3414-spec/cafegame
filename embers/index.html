@@ -486,7 +486,7 @@ function aHead(id, o) {
     RG(`${id}_gw`, [[0, P.eye, .45], [1, P.eye, 0]]) +
     `<clipPath id="${id}_ec"><path d="${white}"/></clipPath><clipPath id="${id}_fc"><path d="${FACES[type]}"/></clipPath>`;
   const face = MIR(ear) + O(FACES[type], s, 1) + `<g clip-path="url(#${id}_fc)">${F('M71 36 C77 47 78.5 60 75.5 71 C73.5 78 69 83 63 87.5 L90 92 L90 28 Z', sh)}</g>` + `<path d="${FACES[type]}" fill="none" stroke="${INK}" stroke-width="1.1"/>` + blush + MIR(eye) + hl + glow + MIR(brow) + nose + mouth;
-  const g = str => `<g transform="translate(60 62) scale(${P.k}) translate(-60 -62)">${str}</g>`;
+  const g = str => `<g transform="translate(60 66) scale(${P.k}) translate(-60 -62)">${str}</g>`;
   return { defs, neck, face, g, c, P };
 }
 
@@ -695,7 +695,7 @@ function artCollector() {
 function artPuppet() {
   const sk = '#f6ead8', sks = '#dccab0', hb = '#5a3048', hs = '#3c1e30';
   const B = { sw: 30, sy: 108, nw: 5 };
-  const g = s => `<g transform="translate(60 62) scale(.9) translate(-60 -62)">${s}</g>`;
+  const g = s => `<g transform="translate(60 65) scale(.9) translate(-60 -62)">${s}</g>`;
   return `<defs>${RG('pu_c', [[0, '#ff7a8a', .55], [1, '#ff7a8a', 0]])}</defs>
     ${S('M38 0 L42 46 M82 0 L78 46 M24 0 L28 110 M96 0 L92 110', '#efe6d8', .7, .7)}
     ${O(bodyB(B), '#6a4456')}${F(bodyShadeB(B), '#4e3040')}
@@ -804,7 +804,7 @@ const ART = {
 const FOE_BY_NAME = Object.fromEntries(Object.entries(FOES).map(([k, f]) => [f.name, k]));
 function svgFor(key, small) {
   if (!ART[key]) return null;
-  const vb = small ? '35 35 50 50' : '0 0 120 160';
+  const vb = small ? '35 38 50 50' : '0 0 120 160';
   return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">${ART[key]}</svg>`;
 }
 
