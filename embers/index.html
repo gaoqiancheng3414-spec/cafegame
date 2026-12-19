@@ -138,6 +138,21 @@
   .opt{width:200px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;text-align:left;transition:.15s}
   .opt:hover{border-color:var(--gold);transform:translateY(-3px)}
   .opt b{display:block;color:var(--gold);margin-bottom:6px;font-size:16px} .opt span{font-size:13px;color:var(--dim);line-height:1.5}
+  .pv{font-size:10.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+  .pv .k{color:var(--txt);font-weight:700}
+  .act .hint.psv{color:var(--gold);font-size:11.5px}
+  .stg .plate .idn{display:block;font-size:12px;font-weight:600;color:var(--gold);letter-spacing:.02em}
+  .form{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 14px}
+  .form h2{letter-spacing:.15em} .form .sub{color:var(--dim);font-size:13px;margin-top:-6px}
+  .frow{display:flex;gap:10px;align-items:stretch;width:min(940px,100%)}
+  .fhd{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700}
+  .fpt{width:72px;height:72px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(170deg,var(--c),#0b0a0d)}
+  .fids{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+  .fid{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:left;font-size:12px;color:var(--dim);line-height:1.45;transition:.15s}
+  .fid:hover:not(.lock){border-color:var(--gold)}
+  .fid b{display:block;color:var(--txt);font-size:13px;margin-bottom:2px}
+  .fid.on{border-color:var(--gold);background:#2a2316} .fid.on b{color:var(--gold)}
+  .fid.lock{opacity:.35;cursor:default} .fid .pn{color:var(--gold)} .fid .hpd{float:right;font-size:11px}
   .join{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;text-align:center}
   .join .t{font-size:20px} .join .s{color:var(--dim);font-size:13px}
 
@@ -255,6 +270,30 @@ const SK = {
   k1: { name: '속사', base: 1, coins: 4, bonus: 3 },
   k2: { name: '조준 사격', base: 7, coins: 1, bonus: 6 },
   k3: { name: '전부 걸기', base: 2, coins: 3, bonus: 7, gamble: true, cd: 3 },
+  // 인격 전용
+  r4: { name: '피의 매듭', base: 3, coins: 3, bonus: 3, bleed: 2 },
+  r5: { name: '장막 베기', base: 5, coins: 2, bonus: 4 },
+  r6: { name: '마지막 장막', base: 4, coins: 2, bonus: 4, bleedScale: true, cd: 3 },
+  r7: { name: '등불 찌르기', base: 4, coins: 2, bonus: 3 },
+  r8: { name: '빛 가르기', base: 3, coins: 2, bonus: 4, vuln: true },
+  r9: { name: '광휘', base: 6, coins: 3, bonus: 4, cd: 3 },
+  d4: { name: '쇠지렛대', base: 6, coins: 1, bonus: 6 },
+  d5: { name: '버팀목', base: 7, coins: 2, bonus: 3, guard: true },
+  d6: { name: '폭주', base: 3, coins: 3, bonus: 4, cd: 2 },
+  d7: { name: '망치질', base: 4, coins: 2, bonus: 3, vuln: true },
+  d8: { name: '굳히기', base: 5, coins: 2, bonus: 4, guard: true },
+  d9: { name: '집행', base: 8, coins: 1, bonus: 9, cd: 2 },
+  s4: { name: '재 흩뿌리기', base: 2, coins: 3, bonus: 2, burn: 2 },
+  s5: { name: '찬송', base: 4, coins: 2, bonus: 3, burn: 1 },
+  s6: { name: '잿더미', base: 3, coins: 2, bonus: 4, detonate: true, cd: 3 },
+  s7: { name: '가시덩굴', base: 3, coins: 2, bonus: 3, bleed: 2 },
+  s8: { name: '꽃가루', base: 2, coins: 2, bonus: 3, vuln: true },
+  s9: { name: '만개', base: 3, coins: 3, bonus: 3, heal: 6, cd: 3 },
+  k4: { name: '카드 던지기', base: 2, coins: 4, bonus: 2, bleed: 1 },
+  k5: { name: '하이 카드', base: 4, coins: 2, bonus: 5, gamble: true },
+  k6: { name: '잭팟', base: 1, coins: 4, bonus: 7, gamble: true, cd: 3 },
+  k8: { name: '관통탄', base: 6, coins: 1, bonus: 5, vuln: true },
+  k9: { name: '연막', base: 5, coins: 2, bonus: 3, guard: true },
   // 적
   e_bite: { name: '물어뜯기', base: 3, coins: 2, bonus: 2, bleed: 1 },
   e_club: { name: '몽둥이질', base: 4, coins: 1, bonus: 4 },
@@ -281,14 +320,88 @@ const HEROES = {
 };
 
 const FOES = {
-  rat:       { name: '갉는이빨 졸개', hp: 30, skills: ['e_bite', 'e_club'] },
-  ratboss:   { name: '두목 녹니', hp: 115, skills: ['e_rust', 'e_roar'], slots: 2, boss: true },
-  collector: { name: '수금꾼', hp: 50, skills: ['e_debt', 'e_knuck'] },
-  puppet:    { name: '실 인형', hp: 38, skills: ['e_thread', 'e_puppet'] },
-  marion:    { name: '미소 짓는 마리온', hp: 175, skills: ['e_mar1', 'e_mar2', 'e_thread'], slots: 2, boss: true },
-  purger:    { name: '재단 정화반', hp: 66, skills: ['e_purge', 'e_lance'] },
-  aurel:     { name: '종지기 아우렐', hp: 200, skills: ['e_bell1', 'e_bell2', 'e_bell3'], slots: 2, boss: true },
+  rat:       { name: '갉는이빨 졸개', psv: 'swarm', hp: 30, skills: ['e_bite', 'e_club'] },
+  ratboss:   { name: '두목 녹니', psv: 'frenzy', hp: 115, skills: ['e_rust', 'e_roar'], slots: 2, boss: true },
+  collector: { name: '수금꾼', psv: 'interest', hp: 50, skills: ['e_debt', 'e_knuck'] },
+  puppet:    { name: '실 인형', psv: 'strings', hp: 38, skills: ['e_thread', 'e_puppet'] },
+  marion:    { name: '미소 짓는 마리온', psv: 'cut', hp: 175, skills: ['e_mar1', 'e_mar2', 'e_thread'], slots: 2, boss: true },
+  purger:    { name: '재단 정화반', psv: 'rule', hp: 66, skills: ['e_purge', 'e_lance'] },
+  aurel:     { name: '종지기 아우렐', psv: 'bell', hp: 200, skills: ['e_bell1', 'e_bell2', 'e_bell3'], slots: 2, boss: true },
 };
+
+/* ---------- 기믹 (캐릭터마다 하나) ----------
+   power(u,sk,def) 위력 보정 · bonus(u,sk) 앞면 보너스 보정 · head(u) 앞면 확률 보정 · flip(u,앞면?) 동전마다
+   hit(u,def,sk) 적중마다 · taken(u,d,att) 받는 피해 보정 · kill(u) 처치 · after(u) 공격 끝
+   win(u,opp)/lose(u,opp) 합 결과 · start(u) 턴 시작 · end(u) 턴 끝 · mateDown(u,m) 동료 쓰러짐 · slots(u) 행동 수
+   stk: 쌓이는 수치(u.stk)의 이름 */
+const addRes = (u, n) => { u.res = clamp(u.res + n, -45, 45); };
+const PSV = {
+  // 아군
+  ember:   { name: '잔불 사냥', desc: '출혈 중인 적을 공격할 때 위력 +2', power: (u, sk, d) => (d && d.bleed > 0 ? 2 : 0) },
+  oath:    { name: '핏빛 서약', desc: '적중할 때마다 대상 출혈 +1 · 내 체력이 절반 이하면 위력 +2',
+             hit: (u, d) => { d.bleed++; }, power: u => (u.hp <= u.maxHp / 2 ? 2 : 0) },
+  lantern: { name: '등불지기', desc: '합에서 이기면 결의 +5 추가 · 결의 +25 이상이면 위력 +2',
+             win: u => addRes(u, 5), power: u => (u.res >= 25 ? 2 : 0) },
+  wall:    { name: '철벽', desc: '공격을 맞을 때마다 피해 2 감소', taken: (u, d) => Math.max(0, d - 2) },
+  rage:    { name: '앙갚음', desc: '피해를 받을 때마다 분노 +1 (최대 5) · 공격 위력 +분노, 공격을 마치면 분노 초기화', stk: '분노',
+             taken: (u, d) => { if (d > 0) u.stk = Math.min(5, u.stk + 1); return d; }, power: u => u.stk, after: u => { u.stk = 0; } },
+  crack:   { name: '균열', desc: '취약 상태의 적에게 위력 +3', power: (u, sk, d) => (d && d.vuln > 0 ? 3 : 0) },
+  kindle:  { name: '불씨 모으기', desc: '화상 중인 적에게 적중하면 화상 +1', hit: (u, d) => { if (d.burn > 0) d.burn++; } },
+  choir:   { name: '재의 노래', desc: '턴 끝에 화상 중인 적 하나당 결의 +4',
+             end: u => { const n = foesOf(u).filter(f => f.alive && f.burn > 0).length; if (n) { addRes(u, 4 * n); fx(u, `결의 +${4 * n}`, 'info'); } } },
+  sprout:  { name: '새싹', desc: '턴 시작 시 체력 비율이 가장 낮은 동료를 5 회복',
+             start: u => { const m = matesOf(u).filter(x => x.alive).reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a)); heal(m, 5); } },
+  debt:    { name: '빚 장부', desc: '뒷면마다 빚 +1 (최대 5), 빚 1당 앞면 확률 +8% · 앞면이 나오면 빚 초기화', stk: '빚',
+             flip: (u, h) => { u.stk = h ? 0 : Math.min(5, u.stk + 1); }, head: u => u.stk * .08 },
+  allin:   { name: '올인', desc: '뒷면 위험이 있는 스킬은 앞면 위력 +2 · 적을 쓰러뜨리면 결의 +10 추가',
+             bonus: (u, sk) => (sk.gamble ? 2 : 0), kill: u => addRes(u, 10) },
+  breath:  { name: '숨 고르기', desc: '동전 1개짜리 스킬 위력 +4', power: (u, sk) => (sk.coins === 1 ? 4 : 0) },
+  // 적
+  swarm:   { name: '떼거리', desc: '살아 있는 다른 졸개 하나당 위력 +1', power: u => matesOf(u).filter(m => m !== u && m.alive && m.key === u.key).length },
+  frenzy:  { name: '광포', desc: '체력이 절반 이하면 위력 +3', power: u => (u.hp <= u.maxHp / 2 ? 3 : 0) },
+  interest:{ name: '이자 계산', desc: '적중할 때마다 대상 결의 -2', hit: (u, d) => addRes(d, -2) },
+  strings: { name: '조종받는 몸', desc: '마리온이 살아 있으면 받는 피해 30% 감소',
+             taken: (u, d) => (matesOf(u).some(m => m.key === 'marion' && m.alive) ? Math.round(d * .7) : d) },
+  cut:     { name: '끊어진 실', desc: '인형이 쓰러질 때마다 위력 +2 (누적)', stk: '분노',
+             mateDown: (u, m) => { if (m.key === 'puppet') { u.stk += 2; fx(u, '위력 +2', 'info'); } }, power: u => u.stk },
+  rule:    { name: '규율', desc: '화상 중인 대상에게 위력 +2', power: (u, sk, d) => (d && d.burn > 0 ? 2 : 0) },
+  bell:    { name: '종의 공명', desc: '3턴마다 상대 전원 결의 -10 · 체력이 절반 이하면 행동 3회',
+             start: u => { if (B.turn % 3 === 0) { foesOf(u).forEach(a => { if (a.alive) addRes(a, -10); }); log(`<b>${u.name}</b>의 종이 울린다 — 결의 -10`); } },
+             slots: u => (u.hp <= u.maxHp / 2 ? 3 : u.slots) },
+};
+
+/* ---------- 인격: 같은 인물의 다른 모습. 스킬·기믹·체력·옷 색이 바뀐다 ----------
+   tint: 옷 색을 바꿀 색조(h 색상, s 채도, l 밝기 배율) */
+const IDS = {
+  rhea: [
+    { id: 'base', name: '잿불 사무소 소장', skills: ['r1', 'r2', 'r3'], psv: 'ember' },
+    { id: 'curtain', name: '붉은 장막 결사 검사', skills: ['r4', 'r5', 'r6'], psv: 'oath', hp: -6, tint: { h: 345, s: .12, l: .45 } },
+    { id: 'lamp', name: '남부 등불 협회 해결사', skills: ['r7', 'r8', 'r9'], psv: 'lantern', hp: 4, tint: { h: 42, s: .4, l: 2.1 } },
+  ],
+  doyun: [
+    { id: 'base', name: '방패꾼', skills: ['d1', 'd2', 'd3'], psv: 'wall' },
+    { id: 'guard', name: '폐공장 경비대장', skills: ['d4', 'd5', 'd6'], psv: 'rage', hp: 8, tint: { h: 22, s: .38, l: 1 } },
+    { id: 'exec', name: '흑수 조합 집행인', skills: ['d7', 'd8', 'd9'], psv: 'crack', hp: -4, tint: { h: 165, s: .22, l: .62 } },
+  ],
+  serin: [
+    { id: 'base', name: '불을 삼킨 아이', skills: ['s1', 's2', 's3'], psv: 'kindle' },
+    { id: 'choir', name: '재의 성가대', skills: ['s4', 's5', 's6'], psv: 'choir', tint: { h: 260, s: .1, l: .34 } },
+    { id: 'garden', name: '온실 원예사', skills: ['s7', 's8', 's9'], psv: 'sprout', hp: 6, tint: { h: 105, s: .3, l: .8 } },
+  ],
+  kito: [
+    { id: 'base', name: '빚진 총잡이', skills: ['k1', 'k2', 'k3'], psv: 'debt' },
+    { id: 'dealer', name: '지하 도박장 딜러', skills: ['k4', 'k5', 'k6'], psv: 'allin', tint: { h: 345, s: .5, l: .38 } },
+    { id: 'sniper', name: '이름 없는 저격수', skills: ['k2', 'k8', 'k9'], psv: 'breath', hp: -4, tint: { h: 80, s: .2, l: .5 } },
+  ],
+};
+// 인격에 따라 다시 칠할 옷 색 (머리·피부는 그대로)
+const TINT_COLS = {
+  rhea: ['#7a1e2a', '#5a1420', '#8e2634', '#6e1a26', '#3e0e16'],
+  doyun: ['#4a5a6c', '#36424f', '#26303a', '#55636e', '#4f6478', '#a8b8c8', '#6a7884', '#2e3e5a'],
+  serin: ['#ece6e2', '#cbc3bd', '#e2dbd6', '#d8d0cc', '#cfc6c2', '#c8c0ba', '#f4f0ec'],
+  kito: ['#ece8e0', '#c4c0b6', '#dcd8cf', '#d0ccc2', '#9a968c'],
+};
+const idOf = (key, id) => IDS[key].find(x => x.id === id) || IDS[key][0];
 
 const BATTLES = {
   b1: { title: '녹슨 배수로', foes: ['rat', 'rat', 'rat'] },
@@ -802,6 +915,21 @@ const ART = {
 };
 
 const FOE_BY_NAME = Object.fromEntries(Object.entries(FOES).map(([k, f]) => [f.name, k]));
+function retint(hex, t) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const l = clamp(((Math.max(r, g, b) + Math.min(r, g, b)) / 2) * t.l, .04, .93), s = t.s, h = t.h / 360;
+  const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = x => { x = (x + 1) % 1; return x < 1 / 6 ? p + (q - p) * 6 * x : x < .5 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p; };
+  return '#' + [h + 1 / 3, h, h - 1 / 3].map(x => Math.round(f(x) * 255).toString(16).padStart(2, '0')).join('');
+}
+const artCache = {};
+function identArt(key, idn) {
+  if (!idn || !idn.tint) return ART[key];
+  const ck = key + ':' + idn.id;
+  if (!artCache[ck]) { let a = ART[key]; for (const c of TINT_COLS[key] || []) a = a.split(c).join(retint(c, idn.tint)); artCache[ck] = a; }
+  return artCache[ck];
+}
+const svgArt = (art, small) => `<svg viewBox="${small ? '35 38 50 50' : '0 0 120 160'}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">${art}</svg>`;
 function svgFor(key, small) {
   if (!ART[key]) return null;
   const vb = small ? '35 38 50 50' : '0 0 120 160';
@@ -817,13 +945,22 @@ let B = null;   // 전투 상태
 function newGame() {
   G = { step: 0, joined: ['rhea', 'doyun'], hp: {}, maxHp: {}, bonus: { power: 0, res: 0 } };
   for (const k in HEROES) { G.maxHp[k] = HEROES[k].hp; G.hp[k] = HEROES[k].hp; }
+  fixG();
 }
+// 인격 정보 (예전 저장 파일에도 채워 넣음): 처음엔 기본 + 인격 하나가 열려 있음
+function fixG() {
+  if (!G.ids) { G.ids = {}; for (const k in IDS) G.ids[k] = [IDS[k][0].id, IDS[k][1].id]; }
+  if (!G.idSel) { G.idSel = {}; for (const k in IDS) G.idSel[k] = 'base'; }
+}
+const curId = key => idOf(key, G.idSel[key]);
+const lockedIds = () => G.joined.flatMap(k => IDS[k].filter(x => !G.ids[k].includes(x.id)).map(x => [k, x]));
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
 function next() { G.step++; runStep(); }
 function runStep() {
+  fixG();
   save();
   B = null;
   const s = STORY[G.step];
@@ -907,7 +1044,8 @@ function showJoin(s) {
   G.hp[s.id] = G.maxHp[s.id];
   const h = HEROES[s.id];
   app.innerHTML = `<div class="join">${portraitHtml(h.color, h.name, s.id)}
-    <div class="t serif">${s.text}</div><div class="s">${h.title} · 체력 ${G.maxHp[s.id]} · 스킬: ${h.skills.map(id => SK[id].name).join(', ')}</div>
+    <div class="t serif">${s.text}</div><div class="s">${h.title} · 체력 ${G.maxHp[s.id]} · 기믹: ${PSV[IDS[s.id][0].psv].name}</div>
+    <div class="s">인격: ${IDS[s.id].map(x => (G.ids[s.id].includes(x.id) ? x.name : '???')).join(' / ')}</div>
     <div class="s">클릭해서 계속</div></div>`;
   app.onclick = () => next();
 }
@@ -919,7 +1057,11 @@ function showReward() {
     { k: 'maxhp', name: '보강', desc: '모든 아군의 최대 체력 +10 (영구)' },
     { k: 'heal', name: '휴식', desc: '모든 아군의 체력을 완전히 회복' },
   ].filter(o => !o.ok || o.ok());
-  const opts = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+  // 잠긴 인격이 있으면 '인격 각성'이 꼭 하나 나옴
+  const lk = lockedIds();
+  const aw = lk.length ? pick(lk) : null;
+  let opts = pool.sort(() => Math.random() - 0.5).slice(0, aw ? 2 : 3);
+  if (aw) opts = [{ k: 'awaken', name: '인격 각성', desc: `${HEROES[aw[0]].name}의 새 인격 [${aw[1].name}] 해방 — 기믹: ${PSV[aw[1].psv].name}`, aw }, ...opts];
   app.onclick = null;
   app.innerHTML = `<div class="rewards"><h2 class="serif">한숨 돌리며</h2><div style="color:var(--dim);font-size:13px">하나를 고르세요</div>
     <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${o.name}</b><span>${o.desc}</span></button>`).join('')}</div></div>`;
@@ -929,6 +1071,7 @@ function showReward() {
     if (o.k === 'res') G.bonus.res += 8;
     if (o.k === 'maxhp') for (const k in HEROES) { G.maxHp[k] += 10; G.hp[k] += 10; }
     if (o.k === 'heal') for (const k in HEROES) G.hp[k] = G.maxHp[k];
+    if (o.k === 'awaken') { G.ids[o.aw[0]].push(o.aw[1].id); G.idSel[o.aw[0]] = o.aw[1].id; }
     next();
   });
 }
@@ -960,6 +1103,8 @@ function showHelp(after) {
           한쪽 동전이 다 깨질 때까지 반복하고, 이긴 쪽이 남은 동전 수만큼 공격합니다.</li>
       <li>위력 = 기본 위력 + (앞면 하나마다 보너스). <b>결의</b>가 높을수록 앞면이 잘 나옵니다.
           합에서 이기거나 적을 쓰러뜨리면 결의가 오르고, 지면 떨어집니다.</li>
+      <li>모든 인물에게는 <b class="h">◆ 기믹</b>(고유 능력)이 있습니다. 카드 이름 아래에 표시되고, 적도 저마다 기믹이 있습니다.</li>
+      <li><b>인격</b>: 같은 인물의 다른 모습입니다. 스킬·기믹·체력이 달라지며, 전투 전 <b>인격 편성</b>에서 고릅니다. 새 인격은 보상의 <b>인격 각성</b>으로 열립니다.</li>
       <li><b>버티기</b> 같은 방어 스킬은 이번 턴에 맞는 피해를 막아 줍니다.</li>
       <li>상태: <span style="color:var(--bleed)">출혈</span>(행동할 때 피해) ·
           <span style="color:var(--burn)">화상</span>(턴 끝에 피해) ·
@@ -974,16 +1119,37 @@ function showHelp(after) {
    ========================================================= */
 function makeUnit(key, side, i) {
   if (side === 'ally') {
-    const h = HEROES[key];
-    return { uid: 'a' + i, key, side, name: h.name, color: h.color, maxHp: G.maxHp[key], hp: Math.max(1, G.hp[key]),
-      res: G.bonus.res, skills: h.skills, cds: {}, bleed: 0, burn: 0, vuln: 0, guard: 0, alive: true, slots: 1 };
+    const h = HEROES[key], idn = curId(key), add = idn.hp || 0, mx = G.maxHp[key] + add;
+    return { uid: 'a' + i, key, side, name: h.name, idName: idn.name, color: h.color, maxHp: mx, hp: clamp(G.hp[key] + add, 1, mx), hpAdd: add,
+      res: G.bonus.res, skills: idn.skills, psv: idn.psv, stk: 0, art: identArt(key, idn), cds: {}, bleed: 0, burn: 0, vuln: 0, guard: 0, alive: true, slots: 1 };
   }
   const f = FOES[key];
   return { uid: 'f' + i, key, side, name: f.name, color: f.boss ? '#8a1c2a' : '#4a2a33', maxHp: f.hp, hp: f.hp,
-    res: f.boss ? 10 : 0, skills: f.skills, cds: {}, bleed: 0, burn: 0, vuln: 0, guard: 0, alive: true, boss: !!f.boss, slots: f.slots || 1 };
+    res: f.boss ? 10 : 0, skills: f.skills, psv: f.psv, stk: 0, art: ART[key], cds: {}, bleed: 0, burn: 0, vuln: 0, guard: 0, alive: true, boss: !!f.boss, slots: f.slots || 1 };
+}
+
+// 전투 전 인격 편성
+function showForm(id) {
+  app.onclick = null;
+  const card = (k, x) => {
+    const open = G.ids[k].includes(x.id), on = G.idSel[k] === x.id, p = PSV[x.psv];
+    if (!open) return `<button class="fid lock" disabled><b>???</b>잠긴 인격 — 보상의 '인격 각성'으로 해방</button>`;
+    return `<button class="fid ${on ? 'on' : ''}" data-h="${k}" data-i="${x.id}"><b>${x.name}<span class="hpd">체력 ${G.maxHp[k] + (x.hp || 0)}</span></b>
+      <span class="pn">◆ ${p.name}</span> — ${p.desc}<br>스킬: ${x.skills.map(s => SK[s].name).join(' · ')}</button>`;
+  };
+  app.innerHTML = `<div class="form"><h2 class="serif">인격 편성</h2><div class="sub">${BATTLES[id].title} — 출격할 인격을 고르세요</div>
+    ${G.joined.map(k => `<div class="frow"><div class="fhd"><div class="fpt" style="--c:${HEROES[k].color}">${svgArt(identArt(k, curId(k)), true)}</div>${HEROES[k].name}</div>
+      <div class="fids">${IDS[k].map(x => card(k, x)).join('')}</div></div>`).join('')}
+    <button class="btn main" id="fGo">출격</button></div>`;
+  app.querySelectorAll('.fid[data-h]').forEach(b => b.onclick = () => { G.idSel[b.dataset.h] = b.dataset.i; save(); showForm(id); });
+  document.getElementById('fGo').onclick = () => beginBattle(id);
 }
 
 function startBattle(id) {
+  if (G.joined.some(k => G.ids[k].length > 1)) return showForm(id);
+  beginBattle(id);
+}
+function beginBattle(id) {
   const def = BATTLES[id];
   B = { id, title: def.title, allies: G.joined.map((k, i) => makeUnit(k, 'ally', i)), foes: def.foes.map((k, i) => makeUnit(k, 'foe', i)),
     turn: 0, actions: [], assign: {}, sel: 0, pending: null, busy: false, log: [], acted: new Set() };
@@ -996,6 +1162,7 @@ function newTurn() {
   B.assign = {};
   B.pending = null;
   B.acted = new Set();
+  for (const u of [...B.allies, ...B.foes]) { const p = P(u); if (u.alive && p && p.start) p.start(u); }
   planFoes();
   B.sel = B.allies.findIndex(a => a.alive);
   renderBattle();
@@ -1006,7 +1173,8 @@ function planFoes() {
   const living = B.allies.filter(a => a.alive);
   B.foes.forEach((f, fi) => {
     if (!f.alive) return;
-    for (let s = 0; s < f.slots; s++) {
+    const ns = P(f) && P(f).slots ? P(f).slots(f) : f.slots;
+    for (let s = 0; s < ns; s++) {
       const avail = f.skills.filter(id => !(f.cds[id] > 0));
       const special = avail.filter(id => SK[id].cd);
       const normal = avail.filter(id => !SK[id].cd);
@@ -1019,7 +1187,25 @@ function planFoes() {
 }
 
 const pb = u => (u.side === 'ally' ? G.bonus.power : 0);
-const headChance = u => clamp(0.5 + u.res / 100, 0.05, 0.95);
+const P = u => (u.psv ? PSV[u.psv] : null);
+const foesOf = u => (u.side === 'ally' ? B.foes : B.allies);
+const matesOf = u => (u.side === 'ally' ? B.allies : B.foes);
+// 기믹 + 스킬 특성으로 더해지는 위력
+function pPow(u, sk, def) {
+  const p = P(u);
+  let v = p && p.power ? p.power(u, sk, def) : 0;
+  if (sk.bleedScale && def) v += Math.min(8, def.bleed);
+  return v;
+}
+const pBonus = (u, sk) => sk.bonus + (P(u) && P(u).bonus ? P(u).bonus(u, sk) : 0);
+const pFlip = (u, h) => { const p = P(u); if (p && p.flip) p.flip(u, h); };
+function heal(u, n) {
+  if (!u.alive) return;
+  const v = Math.min(n, u.maxHp - u.hp);
+  if (v <= 0) return;
+  u.hp += v; fx(u, `+${v}`, 'heal'); refresh();
+}
+const headChance = u => clamp(0.5 + u.res / 100 + (P(u) && P(u).head ? P(u).head(u) : 0), 0.05, 0.95);
 const flip = u => Math.random() < headChance(u);
 const engagedBy = ai => { for (const k in B.assign) if (B.assign[k].mode === 'clash' && B.assign[k].act === ai) return +k; return null; };
 
@@ -1035,6 +1221,9 @@ function effTxt(sk) {
   if (sk.vuln) a.push('취약');
   if (sk.guard) a.push('방어');
   if (sk.gamble) a.push('뒷면이면 위력 -2');
+  if (sk.bleedScale) a.push('대상 출혈만큼 위력 +');
+  if (sk.detonate) a.push('적중 후 화상 폭발');
+  if (sk.heal) a.push(`동료 전원 ${sk.heal} 회복`);
   if (sk.cd) a.push(`재사용 ${sk.cd}턴`);
   return a.join(' · ');
 }
@@ -1047,8 +1236,10 @@ function infoHtml(u) {
   if (u.vuln) st.push(`<span class="st vuln">취약</span>`);
   if (u.guard) st.push(`<span class="st guard">방어 ${u.guard}</span>`);
   const rc = u.res > 0 ? 'pos' : u.res < 0 ? 'neg' : '';
-  return `<div class="pt serif" style="--c:${u.color}">${svgFor(u.key, true) || u.name[0]}</div>
-    <div class="meta"><div class="nm">${u.name}${u.boss ? '<span class="boss">BOSS</span>' : ''}</div>
+  const p = P(u);
+  const pv = p ? `<div class="pv" title="${p.name}: ${p.desc}">◆ ${p.name}${p.stk && u.stk ? ` · <span class="k">${p.stk} ${u.stk}</span>` : ''}</div>` : '';
+  return `<div class="pt serif" style="--c:${u.color}">${u.art ? svgArt(u.art, true) : u.name[0]}</div>
+    <div class="meta"><div class="nm" title="${u.idName || ''}">${u.name}${u.boss ? '<span class="boss">BOSS</span>' : ''}</div>${pv}
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="sub"><span>${Math.max(0, u.hp)}/${u.maxHp}</span><span class="res ${rc}" title="앞면 확률 ${Math.round(headChance(u) * 100)}%">결의 ${u.res > 0 ? '+' : ''}${u.res}</span></div>
     <div class="sts">${st.join('')}</div></div>`;
@@ -1086,7 +1277,8 @@ function actHtml() {
   const hint = B.pending
     ? `<b class="h">${SK[B.pending].name}</b> — 목표 선택: 붉은 의도 칸 = 합 / 적 카드 = 직접 공격`
     : `<b>${u.name}</b>의 스킬을 고르세요`;
-  return `<div class="hint">${hint}</div>${btns}<div class="sep"></div>
+  const p = P(u);
+  return `<div class="hint">${hint}</div><div class="hint psv">[${u.idName}] ◆ <b>${p.name}</b> — ${p.desc}</div>${btns}<div class="sep"></div>
     <button class="btn" id="bAuto">자동 배정</button>
     <button class="btn main" id="bGo">${allSet ? '전투 개시' : '전투 개시 (대기 있음)'}</button>`;
 }
@@ -1178,13 +1370,13 @@ window.addEventListener('resize', () => { if (B && !B.busy) drawLinks(); });
 let fxOn = (() => { try { return localStorage.getItem('embers-fx') !== '0'; } catch (e) { return true; } })();
 let ST = null;   // { el, L, R } — L은 항상 아군, R은 적
 const $st = id => document.getElementById(id);
-const figHtml = key => ART[key] ? `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[key]}</svg>` : '';
+const figArt = art => art ? `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${art}</svg>` : '';
 
 function stSide(s, u, sk) {
   const pct = (Math.max(0, u.hp) / u.maxHp) * 100;
   return `<div class="side ${s}">
-    <div class="fig" id="stF${s}"><div class="img">${figHtml(u.key)}</div></div>
-    <div class="plate"><div class="nm">${u.name}${u.boss ? '<span class="boss">BOSS</span>' : ''}</div>
+    <div class="fig" id="stF${s}"><div class="img">${figArt(u.art)}</div></div>
+    <div class="plate"><div class="nm">${u.idName ? `<span class="idn">${u.idName}</span>` : ''}${u.name}${u.boss ? '<span class="boss">BOSS</span>' : ''}</div>
       <div class="sk">${sk ? sk.name + ` <span style="color:var(--dim);font-size:12px">${'●'.repeat(sk.coins)}</span>` : '<span style="color:var(--dim)">무방비</span>'}</div>
       <div class="hp"><i id="stH${s}" style="width:${pct}%"></i></div><div class="ht" id="stT${s}"></div></div>
     <div class="pw" id="stP${s}"></div>
@@ -1341,12 +1533,12 @@ function over() {
   return null;
 }
 
-function rollPower(u, sk, coins) {
+function rollPower(u, sk, coins, def) {
   const faces = [];
-  let p = sk.base + pb(u);
+  let p = sk.base + pb(u) + pPow(u, sk, def);
   for (let i = 0; i < coins; i++) {
-    const h = flip(u); faces.push(h);
-    p += h ? sk.bonus : (sk.gamble ? -2 : 0);
+    const h = flip(u); faces.push(h); pFlip(u, h);
+    p += h ? pBonus(u, sk) : (sk.gamble ? -2 : 0);
   }
   return { p: Math.max(0, p), faces };
 }
@@ -1361,6 +1553,7 @@ function hurt(u, d) {
     // 동료가 쓰러지면 같은 편 결의 하락
     const mates = u.side === 'ally' ? B.allies : B.foes;
     mates.forEach(m => { if (m.alive) m.res = clamp(m.res - 8, -45, 45); });
+    mates.forEach(m => { const p = P(m); if (m.alive && p && p.mateDown) p.mateDown(m, u); });
   }
   refresh();
 }
@@ -1388,17 +1581,19 @@ function drawPanel(html) { const el = document.getElementById('clash'); if (el) 
 
 // 남은 동전 수만큼 공격 (연출 무대가 열려 있으면 돌진·베기 연출)
 async function strike(att, sk, def, coins) {
-  let power = sk.base + pb(att);
+  let power = sk.base + pb(att) + pPow(att, sk, def);
   const faces = [];
   let landed = false;
+  const ap = P(att), dp = P(def);
   const s = stSideOf(att), ds = stSideOf(def), onStage = s && ds;
   if (onStage) { stCoins(s, coins, []); stFig(s, 'win'); }
   for (let i = 0; i < coins; i++) {
     if (!def.alive || !att.alive) break;
-    const h = flip(att); faces.push(h);
-    power += h ? sk.bonus : (sk.gamble ? -2 : 0);
+    const h = flip(att); faces.push(h); pFlip(att, h);
+    power += h ? pBonus(att, sk) : (sk.gamble ? -2 : 0);
     let d = Math.max(0, power);
     if (def.vuln > 0) d = Math.round(d * 1.3);
+    if (dp && dp.taken) d = dp.taken(def, d, att);
     let ab = 0;
     if (def.guard > 0) {
       ab = Math.min(def.guard, d);
@@ -1414,6 +1609,7 @@ async function strike(att, sk, def, coins) {
       stShake();
       hurt(def, d);
       landed = true;
+      if (ap && ap.hit && def.alive) { ap.hit(att, def, sk); refresh(); }
       await sleep(300);
       stFig(s, 'dash', false);
       await sleep(150);
@@ -1425,9 +1621,10 @@ async function strike(att, sk, def, coins) {
       lunge(att);
       hurt(def, d);
       landed = true;
+      if (ap && ap.hit && def.alive) { ap.hit(att, def, sk); refresh(); }
       await sleep(430);
     }
-    if (!def.alive) { att.res = clamp(att.res + 10, -45, 45); refresh(); }
+    if (!def.alive) { att.res = clamp(att.res + 10, -45, 45); if (ap && ap.kill) ap.kill(att); refresh(); }
   }
   if (landed && def.alive) {
     if (sk.bleed) def.bleed += sk.bleed;
@@ -1435,6 +1632,16 @@ async function strike(att, sk, def, coins) {
     if (sk.vuln) def.vuln = Math.max(def.vuln, 2);
     refresh();
   }
+  if (landed && sk.detonate && def.alive && def.burn > 0) {
+    const d2 = def.burn * 2;
+    def.burn = 0;
+    log(`${def.name}의 화상이 폭발! 피해 ${d2}`);
+    if (onStage) { stHit(ds, d2, 0); stShake(); }
+    hurt(def, d2);
+    await sleep(350);
+  }
+  if (landed && sk.heal) matesOf(att).forEach(m => heal(m, sk.heal));
+  if (landed && ap && ap.after) { ap.after(att); refresh(); }
   if (onStage && !def.alive) {
     stFig(ds, 'lose', false); stFig(ds, 'down');
     await stBanner(`${def.name} 쓰러짐`, def.side === 'ally' ? 'foe' : 'ally', 750);
@@ -1467,7 +1674,7 @@ async function clash(ally, ask, foe, fsk) {
   let ac = ask.coins, fc = fsk.coins, n = 0;
   while (ac > 0 && fc > 0 && n < 30) {
     n++;
-    const ar = rollPower(ally, ask, ac), fr = rollPower(foe, fsk, fc);
+    const ar = rollPower(ally, ask, ac, foe), fr = rollPower(foe, fsk, fc, ally);
     const r = ar.p > fr.p ? 'a' : fr.p > ar.p ? 'f' : 't';
     if (fxOn && ST) {
       $st('stRnd').textContent = `합 ${n}`;
@@ -1509,6 +1716,12 @@ async function clash(ally, ask, foe, fsk) {
     foe.res = clamp(foe.res + 5, -45, 45); ally.res = clamp(ally.res - 5, -45, 45);
     fx(foe, '합 승리', 'info'); refresh();
     log(`${foe.name} 합 승리… (${ally.name} 결의 -5)`);
+  }
+  {
+    const w = allyWon ? ally : foe, l = allyWon ? foe : ally, wp = P(w), lp = P(l);
+    if (wp && wp.win) wp.win(w, l);
+    if (lp && lp.lose) lp.lose(l, w);
+    refresh();
   }
   if (fxOn && ST) {
     $st('stRnd').textContent = '';
@@ -1580,7 +1793,8 @@ async function runTurn() {
     if (f) { await oneSided(u, SK[as.skill], f); await sleep(200); }
   }
 
-  // 5) 턴 종료: 화상, 상태 감소
+  // 5) 턴 종료: 기믹, 화상, 상태 감소
+  if (!over()) for (const u of [...B.allies, ...B.foes]) { const p = P(u); if (u.alive && p && p.end) p.end(u); }
   if (!over()) {
     for (const u of [...B.allies, ...B.foes]) {
       if (u.alive && u.burn > 0) { const d = u.burn; u.burn--; log(`${u.name} 화상 피해 ${d}`); hurt(u, d); await sleep(260); }
@@ -1603,7 +1817,7 @@ function winBattle() {
   // 체력 반영: 살아남으면 30% 회복, 쓰러졌으면 30%로 일어남
   B.allies.forEach(a => {
     const heal = Math.round(a.maxHp * 0.3);
-    G.hp[a.key] = a.alive ? Math.min(a.maxHp, a.hp + heal) : heal;
+    G.hp[a.key] = Math.max(1, (a.alive ? Math.min(a.maxHp, a.hp + heal) : heal) - a.hpAdd);
   });
   overlay(`<h2 class="serif" style="color:var(--gold)">승리</h2><p>${B.title}을(를) 정리했다. 일행은 숨을 고르며 상처를 동여맨다. (체력 일부 회복)</p>`,
     [{ label: '계속', main: true, fn: next }]);
